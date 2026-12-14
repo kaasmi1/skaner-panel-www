@@ -2,7 +2,9 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a101d"/>
 <title>Panel Skanera 8 Strategii — Prywatny Dziennik</title>
 <style>
 :root{
@@ -80,9 +82,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr:hover{background:rgba(255,255,255,.03)}
 tr.row-gold{background:rgba(245,158,11,.055)}
 tr.row-silver{background:rgba(203,213,225,.03)}
-tr.hist-detail{background:rgba(15,23,42,.55)}
+tr.hist-detail{display:none;background:rgba(15,23,42,.55)}
+tr.hist-detail.open{display:table-row}
 body.light tr.hist-detail{background:#f0f5fc}
 tr.hist-detail td{padding:10px 14px;white-space:normal}
+.sub-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .subtbl{width:100%;border-collapse:collapse;font-size:11.7px;background:var(--bg);border:1px solid var(--border)}
 .subtbl th,.subtbl td{padding:5px 8px;border-bottom:1px solid var(--border)}
 .badge{display:inline-block;padding:2px 7.5px;border-radius:999px;font-size:11px;font-weight:700}
@@ -106,6 +110,95 @@ a.tk:hover{text-decoration:underline}
 .modal h3{margin:0 0 12px;font-size:16px}
 .modal-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .toast{position:fixed;bottom:20px;right:20px;background:#0f2922;border:1px solid #10b981;color:#a7f3d0;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:1100}
+.mob-nav{display:none}
+
+/* === RESPONSYWNY WIDOK MOBILNY (TELEFON) === */
+@media (max-width: 820px){
+  body{padding:10px 10px calc(76px + env(safe-area-inset-bottom));font-size:13.5px}
+  .login-wrap{margin:18px auto;padding:20px 16px}
+  .fld input,.fld select,.search{font-size:16px;padding:10px 12px}
+  header{gap:10px;padding-bottom:12px;margin-bottom:12px}
+  header h1{font-size:18px;line-height:1.25}
+  .sub{font-size:11.6px;line-height:1.4}
+  .hdr-acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .hdr-acts select{grid-column:1 / -1;font-size:14px;padding:9px 10px}
+  .hdr-acts .btn{padding:9px 8px;font-size:12.5px;text-align:center}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .kpis .kpi:nth-child(5):last-child{grid-column:1 / -1}
+  .kpi{padding:10px 11px;border-radius:11px}
+  .kpi .lbl{font-size:10px}
+  .kpi .val{font-size:19px}
+  .kpi .hint{font-size:10.8px}
+  .toolbar{gap:6px;margin-bottom:12px}
+  .toolbar .btn{padding:7px 10px;font-size:12px;flex:1 1 auto;text-align:center}
+  .search{width:100%;min-width:0;margin-left:0;order:-1;margin-bottom:2px}
+  section{padding:12px 10px;border-radius:12px;margin-bottom:14px}
+  h2{font-size:15px}
+  .sec-desc{font-size:11.8px;margin-bottom:10px}
+  .tbl-wrap{overflow:visible}
+
+  /* Zamiana szerokich tabel w czytelne KARTY na telefonie */
+  .tbl-wrap > table:not(.subtbl),
+  .tbl-wrap > table:not(.subtbl) tbody{display:block;width:100%}
+  .tbl-wrap > table:not(.subtbl) thead{display:none}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail){
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;
+    background:var(--card2);border:1px solid var(--border);border-radius:12px;
+    padding:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.16)
+  }
+  .tbl-wrap > table:not(.subtbl) > tbody > tr.row-gold{border-left:4px solid var(--gold)}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr.row-silver{border-left:4px solid var(--silver)}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td{
+    display:block;border:0;padding:0;white-space:normal;text-align:left !important;min-width:0;word-break:break-word
+  }
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td::before{
+    content:attr(data-label);display:block;font-size:10px;text-transform:uppercase;
+    letter-spacing:.35px;color:var(--muted);margin-bottom:2px;font-weight:600
+  }
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-nolbl::before{display:none}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-full{grid-column:1 / -1}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-tk a.tk,
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-tk b{font-size:16px}
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-act{
+    grid-column:1 / -1;display:flex;gap:8px;margin-top:4px;padding-top:9px;border-top:1px solid var(--border)
+  }
+  .tbl-wrap > table:not(.subtbl) > tbody > tr:not(.hist-detail) > td.m-act .btn-sm{
+    flex:1;padding:9px 8px;font-size:13px;border-radius:8px;text-align:center
+  }
+
+  /* Rozwijana historia 5L w karcie mobilnej */
+  .tbl-wrap > table:not(.subtbl) > tbody > tr.hist-detail.open{
+    display:block !important;border-radius:11px;margin:-4px 0 12px;border:1px solid var(--border);overflow:hidden
+  }
+  .tbl-wrap > table:not(.subtbl) > tbody > tr.hist-detail > td{display:block;padding:10px}
+  .subtbl{font-size:11px;min-width:520px}
+
+  /* Tabela zasad 8 strategii jako karty pionowe */
+  table.rules-tbl > tbody > tr{grid-template-columns:1fr !important;gap:6px !important}
+  table.rules-tbl td{white-space:normal !important}
+
+  /* Modal i toast na telefonie */
+  .modal-bg{padding:10px;align-items:flex-end}
+  .modal{max-width:100%;max-height:90vh;overflow-y:auto;border-radius:16px 16px 12px 12px;padding:18px 16px}
+  .modal-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .modal-act .btn{padding:10px;font-size:13.5px}
+  .toast{left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));text-align:center}
+
+  /* Dolny pasek nawigacji (jak w aplikacji mobilnej) */
+  .mob-nav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:950;
+    background:var(--card);border-top:1px solid var(--border);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    justify-content:space-around;gap:2px;box-shadow:0 -6px 20px rgba(0,0,0,.35)
+  }
+  .mob-nav button{
+    flex:1;background:transparent;border:0;color:var(--muted);
+    font-size:10.5px;font-weight:600;padding:4px 2px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:8px
+  }
+  .mob-nav button span.ic{font-size:16px;line-height:1}
+  .mob-nav button:active{background:var(--card2);color:var(--text)}
+}
 </style>
 </head>
 <body>
@@ -168,25 +261,25 @@ a.tk:hover{text-decoration:underline}
     <input id="q" class="search" type="search" placeholder="Szukaj tickera lub spółki..." oninput="applyF()"/>
   </div>
 
-  <section class="sec-gold">
+  <section id="secGold" class="sec-gold">
     <h2><span>🥇 1. PRIORYTET — ZŁOTE WEJŚCIA <span id="cntGold">[0]</span></span></h2>
     <p class="sec-desc">NASDAQ-100 SMA 50/30 E2–X1 · S&amp;P 500 SMA 50 E17–X1. Kliknij <b>📜</b>, aby zobaczyć 5-letnią historię tej taktyki na danej spółce.</p>
     <div id="tblGold"></div>
   </section>
 
-  <section class="sec-silver">
+  <section id="secSilver" class="sec-silver">
     <h2><span>🥈 2. STANDARD — SREBRNE WEJŚCIA <span id="cntSilver">[0]</span></span></h2>
     <p class="sec-desc">WIG20 SMA 30/50 E1–X3 · mWIG40 SMA 30 E5–X2 · mWIG40 SMA 50 E6–X2 · S&amp;P 500 SMA 50 E2–X2.</p>
     <div id="tblSilver"></div>
   </section>
 
-  <section class="sec-exit">
+  <section id="secExits" class="sec-exit">
     <h2><span>🔴 3. ZAMKNIĘCIA TWOICH POZYCJI <span id="cntExits">[0]</span></span></h2>
     <p class="sec-desc">Sygnały zamknięcia wyłącznie dla pozycji z Twojego brancha (według reguły X1 / X2 / X3).</p>
     <div id="tblExits"></div>
   </section>
 
-  <section class="sec-port">
+  <section id="secPort" class="sec-port">
     <h2>
       <span>📋 4. TWÓJ PORTFEL AKTYWNY <span id="cntOpen">[0]</span></span>
       <button class="btn btn-buy" onclick="openManualBuy()">➕ Dodaj pozycję ręcznie</button>
@@ -195,7 +288,7 @@ a.tk:hover{text-decoration:underline}
     <div id="tblOpen"></div>
   </section>
 
-  <section class="sec-journal">
+  <section id="secJournal" class="sec-journal">
     <h2><span>📈 5. TWÓJ DZIENNIK ZYSKÓW I ZAMKNIĘTYCH TRANSAKCJI <span id="cntClosed">[0]</span></span></h2>
     <p class="sec-desc">Zyski i statystyki liczone z Twoich faktycznie wpisanych cen otwarcia i zamknięcia.</p>
     <div id="journalKpis" class="kpis" style="margin-bottom:12px"></div>
@@ -220,57 +313,67 @@ a.tk:hover{text-decoration:underline}
         </thead>
         <tbody>
           <tr class="row-gold">
-            <td><span class="badge b-gold">🥇 PRIORYTET</span></td>
-            <td><b>NASDAQ-100 · SMA50 · E2→X1</b></td>
-            <td><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (poprzednia sesja <code>Close ≤ SMA 50</code>, aktualna <code>Close &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
-            <td><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
+            <td class="m-nolbl"><span class="badge b-gold">🥇 PRIORYTET</span></td>
+            <td class="m-nolbl"><b>NASDAQ-100 · SMA50 · E2→X1</b></td>
+            <td data-label="Warunki wejścia"><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (poprzednia sesja <code>Close ≤ SMA 50</code>, aktualna <code>Close &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
+            <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
           </tr>
           <tr class="row-gold">
-            <td><span class="badge b-gold">🥇 PRIORYTET</span></td>
-            <td><b>NASDAQ-100 · SMA30 · E2→X1</b></td>
-            <td><b>E2 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (poprzednia sesja <code>Close ≤ SMA 30</code>, aktualna <code>Close &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
-            <td><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 30</b> (<code>Close &lt; SMA 30</code>).</td>
+            <td class="m-nolbl"><span class="badge b-gold">🥇 PRIORYTET</span></td>
+            <td class="m-nolbl"><b>NASDAQ-100 · SMA30 · E2→X1</b></td>
+            <td data-label="Warunki wejścia"><b>E2 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (poprzednia sesja <code>Close ≤ SMA 30</code>, aktualna <code>Close &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
+            <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 30</b> (<code>Close &lt; SMA 30</code>).</td>
           </tr>
           <tr class="row-gold">
-            <td><span class="badge b-gold">🥇 PRIORYTET</span></td>
-            <td><b>S&amp;P 500 · SMA50 · E17→X1</b></td>
-            <td><b>E17 (SMA 50):</b> Cena powyżej <b>rosnącej SMA 200</b> (<code>Close &gt; SMA 200↑</code>), <b>CHOP(14) &lt; 55</b> (rynek trendowy), świeże wybicie powyżej bufora <b><code>SMA 50 + 0,25·ATR(14)</code></b>, <b>ADX(14) w przedziale 20–38 rosnący</b> przy <code>+DI &gt; −DI</code>, wolumen wybicia <b>&gt; 1,3× średniej z 20 sesji</b> oraz <b>RSI(14) &lt; 70</b>.</td>
-            <td><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
+            <td class="m-nolbl"><span class="badge b-gold">🥇 PRIORYTET</span></td>
+            <td class="m-nolbl"><b>S&amp;P 500 · SMA50 · E17→X1</b></td>
+            <td data-label="Warunki wejścia"><b>E17 (SMA 50):</b> Cena powyżej <b>rosnącej SMA 200</b> (<code>Close &gt; SMA 200↑</code>), <b>CHOP(14) &lt; 55</b> (rynek trendowy), świeże wybicie powyżej bufora <b><code>SMA 50 + 0,25·ATR(14)</code></b>, <b>ADX(14) w przedziale 20–38 rosnący</b> przy <code>+DI &gt; −DI</code>, wolumen wybicia <b>&gt; 1,3× średniej z 20 sesji</b> oraz <b>RSI(14) &lt; 70</b>.</td>
+            <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
           </tr>
           <tr class="row-silver">
-            <td><span class="badge b-silver">🥈 STANDARD</span></td>
-            <td><b>WIG20 · SMA30 · E1→X3</b></td>
-            <td><b>E1 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (<code>Close[wczoraj] ≤ SMA 30</code>, <code>Close[dziś] &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
-            <td><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 30 − 0,5·ATR(14)</code></b>.</td>
+            <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
+            <td class="m-nolbl"><b>WIG20 · SMA30 · E1→X3</b></td>
+            <td data-label="Warunki wejścia"><b>E1 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (<code>Close[wczoraj] ≤ SMA 30</code>, <code>Close[dziś] &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
+            <td data-label="Warunki wyjścia"><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 30 − 0,5·ATR(14)</code></b>.</td>
           </tr>
           <tr class="row-silver">
-            <td><span class="badge b-silver">🥈 STANDARD</span></td>
-            <td><b>WIG20 · SMA50 · E1→X3</b></td>
-            <td><b>E1 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
-            <td><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 50 − 0,5·ATR(14)</code></b>.</td>
+            <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
+            <td class="m-nolbl"><b>WIG20 · SMA50 · E1→X3</b></td>
+            <td data-label="Warunki wejścia"><b>E1 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
+            <td data-label="Warunki wyjścia"><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 50 − 0,5·ATR(14)</code></b>.</td>
           </tr>
           <tr class="row-silver">
-            <td><span class="badge b-silver">🥈 STANDARD</span></td>
-            <td><b>mWIG40 · SMA30 · E5→X2</b></td>
-            <td><b>E5 (SMA 30):</b> Przejście ceny od dołu przez SMA 30, <b>ADX(14) w przedziale 25–35</b> oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
-            <td><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 30</b> (<code>2× Close &lt; SMA 30</code>).</td>
+            <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
+            <td class="m-nolbl"><b>mWIG40 · SMA30 · E5→X2</b></td>
+            <td data-label="Warunki wejścia"><b>E5 (SMA 30):</b> Przejście ceny od dołu przez SMA 30, <b>ADX(14) w przedziale 25–35</b> oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
+            <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 30</b> (<code>2× Close &lt; SMA 30</code>).</td>
           </tr>
           <tr class="row-silver">
-            <td><span class="badge b-silver">🥈 STANDARD</span></td>
-            <td><b>mWIG40 · SMA50 · E6→X2</b></td>
-            <td><b>E6 (SMA 50):</b> Przejście ceny od dołu przez SMA 50, <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>) oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
-            <td><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
+            <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
+            <td class="m-nolbl"><b>mWIG40 · SMA50 · E6→X2</b></td>
+            <td data-label="Warunki wejścia"><b>E6 (SMA 50):</b> Przejście ceny od dołu przez SMA 50, <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>) oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
+            <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
           </tr>
           <tr class="row-silver">
-            <td><span class="badge b-silver">🥈 STANDARD</span></td>
-            <td><b>S&amp;P 500 · SMA50 · E2→X2</b></td>
-            <td><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>).</td>
-            <td><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
+            <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
+            <td class="m-nolbl"><b>S&amp;P 500 · SMA50 · E2→X2</b></td>
+            <td data-label="Warunki wejścia"><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>).</td>
+            <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
+
+  <!-- DOLNA NAWIGACJA MOBILNA -->
+  <nav class="mob-nav" aria-label="Nawigacja mobilna">
+    <button onclick="goSec('secGold')"><span class="ic">🥇</span>Złote</button>
+    <button onclick="goSec('secSilver')"><span class="ic">🥈</span>Srebrne</button>
+    <button onclick="goSec('secExits')"><span class="ic">🔴</span>Wyjścia</button>
+    <button onclick="goSec('secPort')"><span class="ic">📋</span>Portfel</button>
+    <button onclick="goSec('secJournal')"><span class="ic">📈</span>Zyski</button>
+    <button onclick="goSec('rulesSec')"><span class="ic">📖</span>Zasady</button>
+  </nav>
 </div>
 
 <!-- MODAL: KUPIŁEM / EDYTUJ / RĘCZNE DODANIE -->
@@ -330,8 +433,10 @@ let cfg = { repo: 'kaasmi1/skaner-e2-e17-x2', branch: 'portfel-1', token: '' };
 let reportData = null;
 let portfolio = { owner: 'portfel-1', startedFromDate: '', openTrades: [], closedTrades: [] };
 let posSha = null;
+let dataLoaded = false;
 let curF = 'ALL';
 let uidSeq = 0;
+function goSec(id){ const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 
 function b64Dec(s){ return decodeURIComponent(escape(atob(s.replace(/\n/g,'')))); }
 function b64Enc(s){ return btoa(unescape(encodeURIComponent(s))); }
@@ -473,6 +578,7 @@ async function loadAllData(){
       posSha = null;
       portfolio = { owner: cfg.branch, startedFromDate: new Date().toISOString().substring(0,10), openTrades: [], closedTrades: [] };
     }
+    dataLoaded = true;
 
     if (!reportData){
       nb.textContent = `ℹ️ Branch "${cfg.branch}" nie ma jeszcze pierwszego raportu z GitHub Actions (raport_aktualny.json). Uruchom workflow ręcznie w zakładce Actions lub poczekaj na dzisiejsze zamknięcie sesji. Twój dziennik pozycji poniżej już działa!`;
@@ -491,7 +597,18 @@ async function savePortfolioToGitHub(msg){
   const url = `https://api.github.com/repos/${cfg.repo}/contents/moje_pozycje.json`;
   try {
     const cur = await ghGetFile('moje_pozycje.json');
-    if (cur) posSha = cur.sha;
+    if (cur){
+      posSha = cur.sha;
+      if (!dataLoaded && cur.json){
+        const rOpen = cur.json.openTrades || [];
+        const rClosed = cur.json.closedTrades || [];
+        const seenO = new Set(portfolio.openTrades.map(x => x.id));
+        const seenC = new Set(portfolio.closedTrades.map(x => x.id));
+        rOpen.forEach(x => { if (!seenO.has(x.id)) portfolio.openTrades.push(x); });
+        rClosed.forEach(x => { if (!seenC.has(x.id)) portfolio.closedTrades.push(x); });
+        dataLoaded = true;
+      }
+    }
     const payload = {
       owner: cfg.branch,
       startedFromDate: portfolio.startedFromDate || new Date().toISOString().substring(0,10),
@@ -543,9 +660,9 @@ function histExpandRow(x, uid, cols){
     <td class="num ${t.pnlOnBaseStake>=0?'pos':'neg'}">${t.pnlOnBaseStake>=0?'+':''}${fmtN(t.pnlOnBaseStake,0)} ${esc(x.currency)}</td>
     <td class="num">${fmtN(t.maxClose)} ${esc(x.currency)}</td><td class="num">${t.holdDays}</td>
   </tr>`).join('');
-  return `<tr id="hist_${uid}" class="hist-detail" style="display:none"><td colspan="${cols}">
+  return `<tr id="hist_${uid}" class="hist-detail"><td colspan="${cols}">
     <div style="margin-bottom:6px;font-size:12px"><b>📜 Historia 5L [${esc(x.strategyName)}] na ${esc(x.ticker)}:</b> ${h.totalTrades} transakcji · ${h.wins}✅ / ${h.losses}❌ (WR ${fmtN(h.winRatePercent,1)}%) · Suma: <b class="${h.sumReturnPercent>=0?'pos':'neg'}">${fmtP(h.sumReturnPercent)}</b> · Śr.: ${fmtP(h.avgReturnPercent)} · Wynik (${stake}): <b class="${h.totalPnlBaseStake>=0?'pos':'neg'}">${h.totalPnlBaseStake>=0?'+':''}${fmtN(h.totalPnlBaseStake,0)} ${esc(x.currency)}</b></div>
-    <table class="subtbl"><thead><tr><th>#</th><th>Wejście</th><th class="num">Cena wej.</th><th>Wyjście</th><th class="num">Cena wyj.</th><th class="num">Zwrot %</th><th class="num">Wynik</th><th class="num">Max</th><th class="num">Dni</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+    <div class="sub-scroll"><table class="subtbl"><thead><tr><th>#</th><th>Wejście</th><th class="num">Cena wej.</th><th>Wyjście</th><th class="num">Cena wyj.</th><th class="num">Zwrot %</th><th class="num">Wynik</th><th class="num">Max</th><th class="num">Dni</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
   </td></tr>`;
 }
 
@@ -566,18 +683,18 @@ function renderEntryTable(targetId, items, isGold){
     const hasH = x.history5Y && x.history5Y.totalTrades > 0;
     const payload = esc(JSON.stringify({ strategyId:x.strategyId, strategyTag:x.strategyTag, tierCode:x.tierCode, ticker:x.ticker, yahooSymbol:x.yahooSymbol, companyName:x.companyName, market:x.market, currency:x.currency, currentPrice:x.currentPrice }));
     return `<tr class="${isGold?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${hasH?1:0}">
-      <td><span class="badge ${isGold?'b-gold':'b-silver'}">${isGold?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
-      <td><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
-      <td>${esc(x.companyName)}</td>
-      <td class="num"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
-      <td class="num">${tgt}</td>
-      <td class="num">SMA${x.smaPeriod}: ${fmtN(x.smaValue)}<br/><span class="muted" style="font-size:11px">${esc(x.exitRule)}: ${fmtN(x.exitThresholdPrice)}</span></td>
-      <td class="num"><b>${fmtN(x.adx,1)}</b> ${arrow}</td>
-      <td class="num">${pe}</td>
-      <td class="num ${x.revenueGrowthYoYPercent!=null?(x.revenueGrowthYoYPercent>=0?'pos':'neg'):'muted'}">${fmtP(x.revenueGrowthYoYPercent)}</td>
-      <td>${histCell(x.history5Y, uid)}</td>
-      <td>${earnCell(x)}</td>
-      <td><button class="btn-sm btn-buy" onclick='openBuyFromSignal(${payload})'>➕ Kupiłem</button></td>
+      <td class="m-full m-nolbl"><span class="badge ${isGold?'b-gold':'b-silver'}">${isGold?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+      <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
+      <td data-label="Spółka">${esc(x.companyName)}</td>
+      <td class="num m-full" data-label="Kurs (20d)"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
+      <td class="num" data-label="Cel anal.">${tgt}</td>
+      <td class="num" data-label="SMA / Wyjście">SMA${x.smaPeriod}: ${fmtN(x.smaValue)}<br/><span class="muted" style="font-size:11px">${esc(x.exitRule)}: ${fmtN(x.exitThresholdPrice)}</span></td>
+      <td class="num" data-label="ADX(14)"><b>${fmtN(x.adx,1)}</b> ${arrow}</td>
+      <td class="num" data-label="P/E / Fwd">${pe}</td>
+      <td class="num ${x.revenueGrowthYoYPercent!=null?(x.revenueGrowthYoYPercent>=0?'pos':'neg'):'muted'}" data-label="Przych. r/r">${fmtP(x.revenueGrowthYoYPercent)}</td>
+      <td class="m-full" data-label="Historia 5L">${histCell(x.history5Y, uid)}</td>
+      <td class="m-full" data-label="Wyniki">${earnCell(x)}</td>
+      <td class="m-act m-nolbl"><button class="btn-sm btn-buy" onclick='openBuyFromSignal(${payload})'>➕ Kupiłem</button></td>
     </tr>` + (hasH ? histExpandRow(x, uid, 12) : '');
   }).join('');
   el.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th class="num">Kurs (20d)</th><th class="num">Cel anal.</th><th class="num">SMA / Wyjście</th><th class="num">ADX</th><th class="num">P/E / Fwd</th><th class="num">Przych. r/r</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -590,7 +707,16 @@ function renderAll(){
   const silver = reportData?.standardEntries || [];
   const exits = reportData?.exits || [];
   const repOpenMap = {};
-  (reportData?.openPositions || []).concat(exits).forEach(x => { if (x.positionId) repOpenMap[x.positionId] = x; repOpenMap[x.ticker] = x; });
+  const repSigMap = {};
+  gold.concat(silver).forEach(x => {
+    repSigMap[`${x.strategyId}|${x.ticker}`] = x;
+    if (!repSigMap[x.ticker]) repSigMap[x.ticker] = x;
+  });
+  (reportData?.openPositions || []).concat(exits).forEach(x => {
+    if (x.positionId) repOpenMap[x.positionId] = x;
+    repOpenMap[`${x.strategyId}|${x.ticker}`] = x;
+    repOpenMap[x.ticker] = x;
+  });
 
   document.getElementById('hdrSub').textContent = reportData
     ? `Sesja: ${reportData.referenceSessionDate} (USA: ${s.usReferenceDate||'b/d'} | GPW: ${s.gpwReferenceDate||'b/d'}) · Repo: ${cfg.repo} · Branch: ${cfg.branch} · Przeskanowano: ${s.totalScanned} spółek`
@@ -615,22 +741,22 @@ function renderAll(){
       const isG = x.priority === 1;
       const pid = esc(x.positionId || '');
       return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${x.history5Y?.totalTrades?1:0}">
-        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
-        <td><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
-        <td>${esc(x.companyName)}</td>
-        <td>${esc(x.entryOpenDate||'')} @ ${x.entryOpenPrice!=null?fmtN(x.entryOpenPrice):'b/d'} ${esc(x.currency)}</td>
-        <td class="num"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
-        <td class="num ${(x.returnSinceEntryPercent||0)>=0?'pos':'neg'}">${fmtP(x.returnSinceEntryPercent)}</td>
-        <td><span class="badge b-exit">🔴 ZAMKNIJ (${esc(x.exitRule)} &lt; ${fmtN(x.exitThresholdPrice)})</span></td>
-        <td>${histCell(x.history5Y, uid)}</td>
-        <td>${earnCell(x)}</td>
-        <td><button class="btn-sm btn-close" onclick="openCloseM('${pid}', ${x.currentPrice})">✅ Zamknij</button></td>
+        <td class="m-full m-nolbl"><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+        <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
+        <td data-label="Spółka">${esc(x.companyName)}</td>
+        <td data-label="Wejście">${esc(x.entryOpenDate||'')} @ ${x.entryOpenPrice!=null?fmtN(x.entryOpenPrice):'b/d'} ${esc(x.currency)}</td>
+        <td class="num" data-label="Kurs"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
+        <td class="num ${(x.returnSinceEntryPercent||0)>=0?'pos':'neg'}" data-label="Zwrot %">${fmtP(x.returnSinceEntryPercent)}</td>
+        <td class="m-full" data-label="Status"><span class="badge b-exit">🔴 ZAMKNIJ (${esc(x.exitRule)} &lt; ${fmtN(x.exitThresholdPrice)})</span></td>
+        <td class="m-full" data-label="Historia 5L">${histCell(x.history5Y, uid)}</td>
+        <td class="m-full" data-label="Wyniki">${earnCell(x)}</td>
+        <td class="m-act m-nolbl"><button class="btn-sm btn-close" onclick="openCloseM('${pid}', ${x.currentPrice})">✅ Zamknij</button></td>
       </tr>` + (x.history5Y?.totalTrades ? histExpandRow(x, uid, 10) : '');
     }).join('');
     exEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Zwrot %</th><th>Status</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${exRows}</tbody></table></div>`;
   }
 
-  // Open portfolio table (from live moje_pozycje.json enriched with latest report prices!)
+  // Open portfolio table (from live moje_pozycje.json enriched with latest report prices + entry signals!)
   const opEl = document.getElementById('tblOpen');
   let unUsd = 0, unPln = 0;
   if (portfolio.openTrades.length === 0){
@@ -638,7 +764,7 @@ function renderAll(){
   } else {
     const opRows = portfolio.openTrades.map(t => {
       const uid = ++uidSeq;
-      const live = repOpenMap[t.id] || repOpenMap[t.ticker];
+      const live = repOpenMap[t.id] || repOpenMap[`${t.strategyId}|${t.ticker}`] || repSigMap[`${t.strategyId}|${t.ticker}`] || repOpenMap[t.ticker] || repSigMap[t.ticker];
       const curPx = live ? live.currentPrice : t.entryPrice;
       const sh = getShares(t);
       const inv = getInvested(t);
@@ -652,22 +778,23 @@ function renderAll(){
             : (live.exitRule === 'X2' && live.consecBelowSma === 1
                 ? `<span class="badge b-warn">⚠️ 1/2 poniżej SMA${live.smaPeriod}</span>`
                 : `<span class="badge b-ok">✅ ${esc(live.exitRule)}: ${fmtN(live.exitThresholdPrice)} (${fmtP(live.distToExitPercent)})</span>`))
-        : '<span class="muted">Śledzenie ruszy po kolejnej sesji</span>';
+        : '<span class="muted">⏳ Śledzenie i historia po kolejnym skanie</span>';
+      const histHtml = live ? histCell(live.history5Y, uid) : '<span class="muted">⏳ Po kolejnym skanie</span>';
       return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(t.market)}" data-tier="${esc(t.tierCode)}" data-earn="${live?.hasEarningsWarning?1:0}" data-hist="${live?.history5Y?.totalTrades?1:0}">
-        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(t.strategyTag)}</span></td>
-        <td><a class="tk" href="${tvUrl(t)}" target="_blank">${esc(t.ticker)}</a></td>
-        <td>${esc(t.companyName)}</td>
-        <td>${esc(t.entryDate)} @ ${fmtN(t.entryPrice)} ${esc(t.currency)}</td>
-        <td class="num"><b>${fmtN(curPx)} ${esc(t.currency)}</b>${sparkSvg(live?.sparklineCloses)}</td>
-        <td class="num"><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(t.currency)}</span></td>
-        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,2)} ${esc(t.currency)}</span></td>
-        <td>${statusHtml}</td>
-        <td>${live ? histCell(live.history5Y, uid) : '<span class="muted">—</span>'}</td>
-        <td>${live ? earnCell(live) : '<span class="muted">b/d</span>'}</td>
-        <td class="muted">${esc(t.note||'')}</td>
-        <td>
+        <td class="m-full m-nolbl"><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(t.strategyTag)}</span></td>
+        <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(t)}" target="_blank">${esc(t.ticker)}</a></td>
+        <td data-label="Spółka">${esc(t.companyName)}</td>
+        <td data-label="Wejście">${esc(t.entryDate)} @ ${fmtN(t.entryPrice)} ${esc(t.currency)}</td>
+        <td class="num" data-label="Kurs"><b>${fmtN(curPx)} ${esc(t.currency)}</b>${sparkSvg(live?.sparklineCloses)}</td>
+        <td class="num" data-label="Wolumen / Wart."><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(t.currency)}</span></td>
+        <td class="num ${ret>=0?'pos':'neg'}" data-label="Zwrot / Zysk">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,2)} ${esc(t.currency)}</span></td>
+        <td class="m-full" data-label="Status / Próg">${statusHtml}</td>
+        <td class="m-full" data-label="Historia 5L">${histHtml}</td>
+        <td class="m-full" data-label="Wyniki">${live ? earnCell(live) : '<span class="muted">b/d</span>'}</td>
+        <td class="muted m-full" data-label="Notatka">${esc(t.note||'—')}</td>
+        <td class="m-act m-nolbl">
           <button class="btn-sm btn-close" onclick="openCloseM('${esc(t.id)}', ${curPx})">✅ Zamknij</button>
-          <button class="btn-sm" onclick="openEditM('${esc(t.id)}')">✏️</button>
+          <button class="btn-sm" onclick="openEditM('${esc(t.id)}')">✏️ Edytuj</button>
           <button class="btn-sm" onclick="delOpen('${esc(t.id)}')">🗑️</button>
         </td>
       </tr>` + (live?.history5Y?.totalTrades ? histExpandRow(live, uid, 12) : '');
@@ -716,15 +843,15 @@ function renderAll(){
       const pnl = x.realizedPnl ?? (sh > 0 ? sh * (x.exitPrice - x.entryPrice) : inv * (ret / 100.0));
       const isG = x.tierCode === 'PRIORYTET';
       return `<tr class="${isG?'row-gold':'row-silver'}">
-        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
-        <td><b>${esc(x.ticker)}</b></td><td>${esc(x.companyName)}</td>
-        <td>${esc(x.entryDate)}</td><td class="num">${fmtN(x.entryPrice)} ${esc(x.currency)}</td>
-        <td>${esc(x.exitDate||'')}</td><td class="num">${fmtN(x.exitPrice)} ${esc(x.currency)}</td>
-        <td class="num"><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(x.currency)}</span></td>
-        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}</td>
-        <td class="num ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}${fmtN(pnl)} ${esc(x.currency)}</td>
-        <td class="muted">${esc(x.note||'')}</td>
-        <td><button class="btn-sm" onclick="delClosed('${esc(x.id)}')">🗑️</button></td>
+        <td class="m-full m-nolbl"><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+        <td class="m-tk" data-label="Ticker"><b>${esc(x.ticker)}</b></td><td data-label="Spółka">${esc(x.companyName)}</td>
+        <td data-label="Otwarcie">${esc(x.entryDate)}</td><td class="num" data-label="Cena otw.">${fmtN(x.entryPrice)} ${esc(x.currency)}</td>
+        <td data-label="Zamknięcie">${esc(x.exitDate||'')}</td><td class="num" data-label="Cena zamk.">${fmtN(x.exitPrice)} ${esc(x.currency)}</td>
+        <td class="num" data-label="Wolumen / Wart."><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(x.currency)}</span></td>
+        <td class="num ${ret>=0?'pos':'neg'}" data-label="Zwrot %">${fmtP(ret)}</td>
+        <td class="num ${pnl>=0?'pos':'neg'}" data-label="Zysk">${pnl>=0?'+':''}${fmtN(pnl)} ${esc(x.currency)}</td>
+        <td class="muted m-full" data-label="Notatka">${esc(x.note||'—')}</td>
+        <td class="m-act m-nolbl"><button class="btn-sm" onclick="delClosed('${esc(x.id)}')">🗑️ Usuń</button></td>
       </tr>`;
     }).join('')}</tbody></table></div>`;
   }
@@ -797,7 +924,8 @@ async function submitBuy(){
   const mode = document.getElementById('bmMode').value;
   const id = document.getElementById('bmId').value;
   const [strategyId, strategyTag, tierCode, market, currency] = document.getElementById('bmStrat').value.split('|');
-  const ticker = document.getElementById('bmTicker').value.trim().toUpperCase();
+  const rawTicker = document.getElementById('bmTicker').value.trim().toUpperCase();
+  const ticker = market === 'GPW' ? rawTicker.replace(/\.WA$/i, '') : rawTicker;
   const companyName = document.getElementById('bmCompany').value.trim() || ticker;
   const entryDate = document.getElementById('bmDate').value;
   const entryPrice = parseFloat(document.getElementById('bmPrice').value);
@@ -871,7 +999,7 @@ async function delClosed(id){
 }
 
 function closeM(id){ document.getElementById(id).classList.remove('open'); }
-function toggleHist(uid){ const e = document.getElementById('hist_' + uid); if (e) e.style.display = (e.style.display==='none'||!e.style.display)?'table-row':'none'; }
+function toggleHist(uid){ const e = document.getElementById('hist_' + uid); if (e) e.classList.toggle('open'); }
 function setF(f, btn){ curF = f; document.querySelectorAll('.toolbar .btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); applyF(); }
 function applyF(){
   const q = (document.getElementById('q').value||'').trim().toLowerCase();
@@ -886,7 +1014,7 @@ function applyF(){
     if (ok && q) ok = tr.textContent.toLowerCase().includes(q);
     tr.style.display = ok ? '' : 'none';
     const hr = document.getElementById('hist_' + tr.dataset.uid);
-    if (hr && !ok) hr.style.display = 'none';
+    if (hr && !ok) hr.classList.remove('open');
   });
 }
 function exportJson(){
