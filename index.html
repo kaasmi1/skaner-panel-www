@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Panel Skanera 8 Strategii — Prywatny Dziennik</title>
+<style>
+:root{
+  --bg:#0a101d; --card:#111a2e; --card2:#162238; --border:#253552;
+  --text:#e8eef8; --muted:#93a4bd;
+  --gold:#f59e0b; --gold-lt:#fcd34d; --gold-bg:rgba(245,158,11,.15); --gold-bd:rgba(245,158,11,.62);
+  --silver:#cbd5e1; --silver-lt:#f1f5f9; --silver-bg:rgba(203,213,225,.13); --silver-bd:rgba(203,213,225,.50);
+  --red:#ef4444; --red-bg:rgba(239,68,68,.14); --red-bd:rgba(239,68,68,.52);
+  --green:#10b981; --blue:#3b82f6; --warn:#f97316; --teal:#14b8a6;
+}
+body.light{
+  --bg:#f4f7fb; --card:#ffffff; --card2:#eef3fa; --border:#d5dfee;
+  --text:#132036; --muted:#566985;
+  --gold-lt:#b45309; --gold-bg:rgba(245,158,11,.14); --gold-bd:rgba(217,119,6,.55);
+  --silver-lt:#334155; --silver-bg:rgba(100,116,139,.12); --silver-bd:rgba(100,116,139,.45);
+  --red-bg:rgba(239,68,68,.10); --red-bd:rgba(220,38,38,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:13.6px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1580px;margin:0 auto}
+.login-wrap{max-width:480px;margin:60px auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.login-wrap h1{margin:0 0 8px;font-size:21px}
+.login-wrap p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12.6px;font-weight:600}
+.btn:hover{filter:brightness(1.12)}
+.btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-teal{background:#0d9488;border-color:#0d9488;color:#fff}
+.btn-sm{padding:3.5px 8px;font-size:11.5px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text);font-weight:600}
+.btn-buy{background:rgba(16,185,129,.18);color:#34d399;border-color:rgba(16,185,129,.55)}
+.btn-close{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.55)}
+.btn-hist{background:rgba(59,130,246,.14);color:#93c5fd;border-color:rgba(59,130,246,.4)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:18px}
+header h1{margin:0;font-size:22px}
+.sub{color:var(--muted);font-size:12.6px;margin-top:3px}
+.hdr-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+.kpi.gold{border-color:var(--gold-bd);background:linear-gradient(135deg,rgba(245,158,11,.17),var(--card))}
+.kpi.silver{border-color:var(--silver-bd);background:linear-gradient(135deg,rgba(203,213,225,.13),var(--card))}
+.kpi.red{border-color:var(--red-bd);background:linear-gradient(135deg,rgba(239,68,68,.12),var(--card))}
+.kpi.port{border-color:rgba(59,130,246,.45)}
+.kpi.journal{border-color:rgba(20,184,166,.5)}
+.kpi .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:23px;font-weight:800;margin-top:3px}
+.kpi .hint{color:var(--muted);font-size:11.6px;margin-top:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:16px}
+.search{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 11px;min-width:210px;font-size:12.5px;margin-left:auto}
+section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:18px;overflow:hidden}
+section.sec-gold{border:1.5px solid var(--gold-bd)}
+section.sec-silver{border:1.5px solid var(--silver-bd)}
+section.sec-exit{border:1.5px solid var(--red-bd)}
+section.sec-port{border-color:rgba(59,130,246,.5)}
+section.sec-journal{border-color:rgba(20,184,166,.5)}
+h2{margin:0 0 4px;font-size:16.8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sec-gold h2{color:var(--gold-lt)}
+.sec-silver h2{color:var(--silver-lt)}
+.sec-exit h2{color:#fca5a5}
+.sec-journal h2{color:#5eead4}
+.sec-desc{color:var(--muted);font-size:12.3px;margin:0 0 11px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.3px}
+th,td{padding:7.5px 7px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:10.8px;text-transform:uppercase;background:rgba(255,255,255,.02)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover{background:rgba(255,255,255,.03)}
+tr.row-gold{background:rgba(245,158,11,.055)}
+tr.row-silver{background:rgba(203,213,225,.03)}
+tr.hist-detail{background:rgba(15,23,42,.55)}
+body.light tr.hist-detail{background:#f0f5fc}
+tr.hist-detail td{padding:10px 14px;white-space:normal}
+.subtbl{width:100%;border-collapse:collapse;font-size:11.7px;background:var(--bg);border:1px solid var(--border)}
+.subtbl th,.subtbl td{padding:5px 8px;border-bottom:1px solid var(--border)}
+.badge{display:inline-block;padding:2px 7.5px;border-radius:999px;font-size:11px;font-weight:700}
+.b-gold{background:var(--gold-bg);color:var(--gold-lt);border:1px solid var(--gold-bd)}
+.b-silver{background:var(--silver-bg);color:var(--silver-lt);border:1px solid var(--silver-bd)}
+.b-exit{background:var(--red-bg);color:#f87171;border:1px solid var(--red-bd)}
+.b-warn{background:rgba(249,115,22,.16);color:#fb923c;border:1px solid rgba(249,115,22,.5)}
+.b-ok{background:rgba(16,185,129,.13);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.pos{color:#34d399;font-weight:600}
+.neg{color:#f87171;font-weight:600}
+.muted{color:var(--muted)}
+a.tk{color:#60a5fa;text-decoration:none;font-weight:700}
+a.tk:hover{text-decoration:underline}
+.spark{vertical-align:middle;margin-left:5px}
+.empty{color:var(--muted);padding:12px 4px;font-style:italic}
+.info-box{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.4);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12.8px}
+.err-box{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12.8px;color:#fecaca}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(4,8,18,.78);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:460px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 12px;font-size:16px}
+.modal-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;bottom:20px;right:20px;background:#0f2922;border:1px solid #10b981;color:#a7f3d0;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:1100}
+</style>
+</head>
+<body>
+
+<!-- EKRAN LOGOWANIA (ZERO PRYWATNYCH DANYCH W KODZIE!) -->
+<div id="loginView" class="login-wrap" style="display:none">
+  <h1>🔐 Prywatny Panel Skanera 8 Strategii</h1>
+  <p>Ta strona nie zawiera żadnych prywatnych danych. Aby pobrać swój portfel i dzisiejsze sygnały z prywatnego repozytorium GitHub, wklej raz swój <b>GitHub Personal Access Token</b> (zapisze się tylko w tej przeglądarce).</p>
+  <div id="loginErr" class="err-box" style="display:none"></div>
+  <div class="fld">
+    <label>Prywatne repozytorium (owner/repo)</label>
+    <input id="inRepo" value="kaasmi1/skaner-e2-e17-x2"/>
+  </div>
+  <div class="fld">
+    <label>Twój branch portfelowy</label>
+    <select id="inBranch">
+      <option value="portfel-1">portfel-1 (Konto 1)</option>
+      <option value="portfel-2">portfel-2 (Konto 2)</option>
+    </select>
+  </div>
+  <div class="fld">
+    <label>Twój GitHub Token (Contents: Read &amp; Write lub Classic: repo)</label>
+    <input id="inToken" type="password" placeholder="github_pat_... lub ghp_..."/>
+  </div>
+  <button class="btn btn-teal" style="width:100%;padding:10px;font-size:14px" onclick="doLogin()">🔓 Zaloguj i wczytaj mój portfel</button>
+  <p style="margin-top:14px;font-size:11.8px">Token nigdy nie jest wysyłany nigdzie poza oficjalnym <code>api.github.com</code>. W każdej chwili możesz go usunąć przyciskiem <b>Wyloguj</b>.</p>
+</div>
+
+<!-- GŁÓWNY DASHBOARD -->
+<div id="appView" class="wrap" style="display:none">
+  <header>
+    <div>
+      <h1>📊 Skaner 8 Strategii — <span id="hdrBranch" class="badge b-gold">portfel-1</span></h1>
+      <div class="sub" id="hdrSub">Wczytywanie danych z prywatnego repozytorium GitHub...</div>
+    </div>
+    <div class="hdr-acts">
+      <select id="swBranch" class="btn" onchange="switchBranch(this.value)">
+        <option value="portfel-1">Branch: portfel-1</option>
+        <option value="portfel-2">Branch: portfel-2</option>
+      </select>
+      <button class="btn btn-teal" onclick="loadAllData()">🔄 Odśwież</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Jasny</button>
+      <button class="btn" onclick="exportJson()">⬇️ JSON</button>
+      <button class="btn" onclick="doLogout()">🚪 Wyloguj</button>
+    </div>
+  </header>
+
+  <div id="noticeBox" class="info-box" style="display:none"></div>
+  <div id="kpis" class="kpis"></div>
+
+  <div class="toolbar">
+    <button class="btn active" onclick="setF('ALL',this)">Wszystkie</button>
+    <button class="btn" onclick="setF('GOLD',this)">🥇 Złote</button>
+    <button class="btn" onclick="setF('SILVER',this)">🥈 Srebrne</button>
+    <button class="btn" onclick="setF('USA',this)">🇺🇸 USA</button>
+    <button class="btn" onclick="setF('GPW',this)">🇵🇱 GPW</button>
+    <button class="btn" onclick="setF('HIST',this)">📜 Z historią 5L</button>
+    <button class="btn" onclick="setF('EARN',this)">⚠️ Wyniki ≤10s</button>
+    <input id="q" class="search" type="search" placeholder="Szukaj tickera lub spółki..." oninput="applyF()"/>
+  </div>
+
+  <section class="sec-gold">
+    <h2><span>🥇 1. PRIORYTET — ZŁOTE WEJŚCIA <span id="cntGold">[0]</span></span></h2>
+    <p class="sec-desc">NASDAQ-100 SMA 50/30 E2–X1 · S&amp;P 500 SMA 50 E17–X1. Kliknij <b>📜</b>, aby zobaczyć 5-letnią historię tej taktyki na danej spółce.</p>
+    <div id="tblGold"></div>
+  </section>
+
+  <section class="sec-silver">
+    <h2><span>🥈 2. STANDARD — SREBRNE WEJŚCIA <span id="cntSilver">[0]</span></span></h2>
+    <p class="sec-desc">WIG20 SMA 30/50 E1–X3 · mWIG40 SMA 30 E5–X2 · mWIG40 SMA 50 E6–X2 · S&amp;P 500 SMA 50 E2–X2.</p>
+    <div id="tblSilver"></div>
+  </section>
+
+  <section class="sec-exit">
+    <h2><span>🔴 3. ZAMKNIĘCIA TWOICH POZYCJI <span id="cntExits">[0]</span></span></h2>
+    <p class="sec-desc">Sygnały zamknięcia wyłącznie dla pozycji z Twojego brancha (według reguły X1 / X2 / X3).</p>
+    <div id="tblExits"></div>
+  </section>
+
+  <section class="sec-port">
+    <h2>
+      <span>📋 4. TWÓJ PORTFEL AKTYWNY <span id="cntOpen">[0]</span></span>
+      <button class="btn btn-buy" onclick="openManualBuy()">➕ Dodaj pozycję ręcznie</button>
+    </h2>
+    <p class="sec-desc">Twoje otwarte pozycje zapisane w <code>moje_pozycje.json</code> na tym branchu. Każda zmiana robi automatyczny commit na GitHubie.</p>
+    <div id="tblOpen"></div>
+  </section>
+
+  <section class="sec-journal">
+    <h2><span>📈 5. TWÓJ DZIENNIK ZYSKÓW I ZAMKNIĘTYCH TRANSAKCJI <span id="cntClosed">[0]</span></span></h2>
+    <p class="sec-desc">Zyski i statystyki liczone z Twoich faktycznie wpisanych cen otwarcia i zamknięcia.</p>
+    <div id="journalKpis" class="kpis" style="margin-bottom:12px"></div>
+    <div id="tblClosed"></div>
+  </section>
+</div>
+
+<!-- MODAL: KUPIŁEM / EDYTUJ / RĘCZNE DODANIE -->
+<div id="buyModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="bmTitle">➕ Dodaj pozycję</h3>
+    <input type="hidden" id="bmMode" value="add"/>
+    <input type="hidden" id="bmId"/>
+    <div class="fld"><label>Strategia</label>
+      <select id="bmStrat">
+        <option value="NDX_SMA50_E2_X1|NASDAQ-100 · SMA50 · E2→X1|PRIORYTET|USA|USD">🥇 NASDAQ-100 · SMA50 · E2→X1</option>
+        <option value="NDX_SMA30_E2_X1|NASDAQ-100 · SMA30 · E2→X1|PRIORYTET|USA|USD">🥇 NASDAQ-100 · SMA30 · E2→X1</option>
+        <option value="SP500_SMA50_E17_X1|S&P 500 · SMA50 · E17→X1|PRIORYTET|USA|USD">🥇 S&P 500 · SMA50 · E17→X1</option>
+        <option value="WIG20_SMA30_E1_X3|WIG20 · SMA30 · E1→X3|STANDARD|GPW|PLN">🥈 WIG20 · SMA30 · E1→X3</option>
+        <option value="WIG20_SMA50_E1_X3|WIG20 · SMA50 · E1→X3|STANDARD|GPW|PLN">🥈 WIG20 · SMA50 · E1→X3</option>
+        <option value="MWIG40_SMA30_E5_X2|mWIG40 · SMA30 · E5→X2|STANDARD|GPW|PLN">🥈 mWIG40 · SMA30 · E5→X2</option>
+        <option value="MWIG40_SMA50_E6_X2|mWIG40 · SMA50 · E6→X2|STANDARD|GPW|PLN">🥈 mWIG40 · SMA50 · E6→X2</option>
+        <option value="SP500_SMA50_E2_X2|S&P 500 · SMA50 · E2→X2|STANDARD|USA|USD">🥈 S&P 500 · SMA50 · E2→X2</option>
+      </select>
+    </div>
+    <div class="fld"><label>Ticker (np. AAPL lub PKO)</label><input id="bmTicker" placeholder="AAPL"/></div>
+    <div class="fld"><label>Nazwa spółki</label><input id="bmCompany" placeholder="Apple Inc."/></div>
+    <div class="fld"><label>Data otwarcia (YYYY-MM-DD)</label><input id="bmDate" type="date"/></div>
+    <div class="fld"><label>Faktyczna cena otwarcia</label><input id="bmPrice" type="number" step="0.01"/></div>
+    <div class="fld"><label>Zainwestowana kwota (USD / PLN)</label><input id="bmAmount" type="number" step="10"/></div>
+    <div class="fld"><label>Notatka (opcjonalnie)</label><input id="bmNote" placeholder="np. XTB / otwarcie"/></div>
+    <div class="modal-act">
+      <button class="btn" onclick="closeM('buyModal')">Anuluj</button>
+      <button class="btn btn-teal" onclick="submitBuy()">💾 Zapisz na GitHubie</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ZAMKNIJ POZYCJĘ -->
+<div id="closeModal" class="modal-bg">
+  <div class="modal">
+    <h3>✅ Zamknij pozycję i policz zysk</h3>
+    <input type="hidden" id="cmId"/>
+    <div class="fld"><label>Pozycja</label><input id="cmLabel" disabled/></div>
+    <div class="fld"><label>Data zamknięcia</label><input id="cmDate" type="date"/></div>
+    <div class="fld"><label>Faktyczna cena zamknięcia</label><input id="cmPrice" type="number" step="0.01"/></div>
+    <div class="fld"><label>Notatka</label><input id="cmNote" placeholder="np. Zamknięcie po X1/X2/X3"/></div>
+    <div class="modal-act">
+      <button class="btn" onclick="closeM('closeModal')">Anuluj</button>
+      <button class="btn btn-close" style="padding:7px 14px" onclick="submitClose()">✅ Zamknij i zapisz</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const LS_PAT = 'skaner_live_pat';
+const LS_REPO = 'skaner_live_repo';
+const LS_BR = 'skaner_live_branch';
+let cfg = { repo: 'kaasmi1/skaner-e2-e17-x2', branch: 'portfel-1', token: '' };
+let reportData = null;
+let portfolio = { owner: 'portfel-1', startedFromDate: '', openTrades: [], closedTrades: [] };
+let posSha = null;
+let curF = 'ALL';
+let uidSeq = 0;
+
+function b64Dec(s){ return decodeURIComponent(escape(atob(s.replace(/\n/g,'')))); }
+function b64Enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtN(v,d=2){ return Number(v).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtP(v){ return v==null?'b/d':((v>=0?'+':'')+fmtN(v,1)+'%'); }
+function toast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = err ? '#ef4444' : '#10b981';
+  t.style.background = err ? '#2c1118' : '#0f2922';
+  t.style.color = err ? '#fecaca' : '#a7f3d0';
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.style.display='none', 4200);
+}
+function toggleTheme(){
+  const l = document.body.classList.toggle('light');
+  localStorage.setItem('skaner8_theme', l?'light':'dark');
+  const b = document.getElementById('themeBtn');
+  if (b) b.textContent = l ? '🌙 Ciemny' : '☀️ Jasny';
+}
+if (localStorage.getItem('skaner8_theme') === 'light') document.body.classList.add('light');
+
+function init(){
+  const params = new URLSearchParams(location.search);
+  const urlBr = params.get('branch');
+  cfg.repo = localStorage.getItem(LS_REPO) || 'kaasmi1/skaner-e2-e17-x2';
+  cfg.branch = (urlBr === 'portfel-1' || urlBr === 'portfel-2') ? urlBr : (localStorage.getItem(LS_BR) || 'portfel-1');
+  cfg.token = localStorage.getItem(LS_PAT) || '';
+
+  document.getElementById('inRepo').value = cfg.repo;
+  document.getElementById('inBranch').value = cfg.branch;
+  document.getElementById('swBranch').value = cfg.branch;
+  if (document.body.classList.contains('light')) document.getElementById('themeBtn').textContent = '🌙 Ciemny';
+
+  if (cfg.token){
+    showApp();
+    loadAllData();
+  } else {
+    document.getElementById('loginView').style.display = 'block';
+  }
+}
+
+async function doLogin(){
+  const repo = document.getElementById('inRepo').value.trim();
+  const branch = document.getElementById('inBranch').value;
+  const token = document.getElementById('inToken').value.trim();
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+  if (!repo || !token){ errEl.textContent = 'Wpisz nazwę repozytorium oraz swój GitHub Token.'; errEl.style.display='block'; return; }
+
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!r.ok) throw new Error(`Brak dostępu do repozytorium (HTTP ${r.status}). Sprawdź token i uprawnienie Contents: Read & Write.`);
+    cfg = { repo, branch, token };
+    localStorage.setItem(LS_REPO, repo);
+    localStorage.setItem(LS_BR, branch);
+    localStorage.setItem(LS_PAT, token);
+    document.getElementById('swBranch').value = branch;
+    showApp();
+    await loadAllData();
+  } catch(e){
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function showApp(){
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+  document.getElementById('hdrBranch').textContent = cfg.branch;
+}
+
+function doLogout(){
+  if (!confirm('Usunąć zapisany token GitHub z tej przeglądarki?')) return;
+  localStorage.removeItem(LS_PAT);
+  location.reload();
+}
+
+function switchBranch(br){
+  cfg.branch = br;
+  localStorage.setItem(LS_BR, br);
+  document.getElementById('hdrBranch').textContent = br;
+  loadAllData();
+}
+
+async function ghGetFile(path){
+  const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`, {
+    headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GitHub HTTP ${res.status} (${path})`);
+  const j = await res.json();
+  return { sha: j.sha, json: JSON.parse(b64Dec(j.content)) };
+}
+
+async function loadAllData(){
+  const nb = document.getElementById('noticeBox');
+  nb.style.display = 'none';
+  document.getElementById('hdrSub').textContent = `Pobieranie danych z ${cfg.repo} (branch: ${cfg.branch})...`;
+
+  try {
+    const [repFile, posFile] = await Promise.all([
+      ghGetFile('raport_aktualny.json'),
+      ghGetFile('moje_pozycje.json')
+    ]);
+
+    reportData = repFile ? repFile.json : null;
+    if (posFile){
+      posSha = posFile.sha;
+      portfolio = {
+        owner: posFile.json.owner || cfg.branch,
+        startedFromDate: posFile.json.startedFromDate || '',
+        openTrades: posFile.json.openTrades || [],
+        closedTrades: posFile.json.closedTrades || []
+      };
+    } else {
+      posSha = null;
+      portfolio = { owner: cfg.branch, startedFromDate: new Date().toISOString().substring(0,10), openTrades: [], closedTrades: [] };
+    }
+
+    if (!reportData){
+      nb.textContent = `ℹ️ Branch "${cfg.branch}" nie ma jeszcze pierwszego raportu z GitHub Actions (raport_aktualny.json). Uruchom workflow ręcznie w zakładce Actions lub poczekaj na dzisiejsze zamknięcie sesji. Twój dziennik pozycji poniżej już działa!`;
+      nb.style.display = 'block';
+    }
+    renderAll();
+    toast(`✅ Odświeżono dane z brancha ${cfg.branch}`);
+  } catch(e){
+    nb.className = 'err-box';
+    nb.textContent = `❌ Błąd pobierania z GitHuba: ${e.message}`;
+    nb.style.display = 'block';
+  }
+}
+
+async function savePortfolioToGitHub(msg){
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/moje_pozycje.json`;
+  try {
+    const cur = await ghGetFile('moje_pozycje.json');
+    if (cur) posSha = cur.sha;
+    const payload = {
+      owner: cfg.branch,
+      startedFromDate: portfolio.startedFromDate || new Date().toISOString().substring(0,10),
+      lastUpdatedUtc: new Date().toISOString().replace('T',' ').substring(0,19) + ' UTC',
+      openTrades: portfolio.openTrades,
+      closedTrades: portfolio.closedTrades
+    };
+    const body = { message: msg, content: b64Enc(JSON.stringify(payload, null, 2)), branch: cfg.branch };
+    if (posSha) body.sha = posSha;
+
+    const r = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok){ throw new Error(`HTTP ${r.status}: ${(await r.text()).substring(0,120)}`); }
+    const pj = await r.json();
+    posSha = pj.content?.sha || posSha;
+    toast(`✅ Zapisano na branchu ${cfg.branch}: ${msg}`);
+    renderAll();
+  } catch(e){
+    toast(`❌ Błąd zapisu na GitHubie: ${e.message}`, true);
+  }
+}
+
+function sparkSvg(pts){
+  if (!pts || pts.length < 2) return '';
+  let mn = Math.min(...pts), mx = Math.max(...pts), sp = mx - mn || 1;
+  const coords = pts.map((v,i) => `${((52*i)/(pts.length-1)).toFixed(1)},${(14-((v-mn)/sp)*12).toFixed(1)}`).join(' ');
+  const col = pts[pts.length-1] >= pts[0] ? '#10b981' : '#ef4444';
+  return `<svg class="spark" width="52" height="16" viewBox="0 0 52 16"><polyline fill="none" stroke="${col}" stroke-width="1.5" points="${coords}"/></svg>`;
+}
+
+function tvUrl(x){ return x.market === 'GPW' ? `https://www.tradingview.com/chart/?symbol=GPW:${encodeURIComponent(x.ticker)}` : `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(x.ticker)}`; }
+
+function histCell(h, uid){
+  if (!h || !h.totalTrades) return '<span class="muted">—</span>';
+  const cls = h.sumReturnPercent >= 0 ? 'pos' : 'neg';
+  return `<button class="btn-sm btn-hist" onclick="toggleHist(${uid})">📜 ${h.totalTrades}×</button> <span class="${cls}">${fmtP(h.sumReturnPercent)}</span> <span class="muted" style="font-size:11px">(${h.wins}✅/${h.losses}❌)</span>`;
+}
+
+function histExpandRow(x, uid, cols){
+  const h = x.history5Y;
+  const stake = x.currency === 'PLN' ? '4 000 PLN' : '1 000 USD';
+  const rowsHtml = h.trades.map((t,i)=>`<tr>
+    <td>${i+1}</td><td>${esc(t.entryOpenDate)}</td><td class="num">${fmtN(t.entryOpenPrice)} ${esc(x.currency)}</td>
+    <td>${esc(t.exitDate)}${t.isStillOpen?' (otw.)':''}</td><td class="num">${fmtN(t.exitPrice)} ${esc(x.currency)}</td>
+    <td class="num ${t.returnPercent>=0?'pos':'neg'}">${fmtP(t.returnPercent)}</td>
+    <td class="num ${t.pnlOnBaseStake>=0?'pos':'neg'}">${t.pnlOnBaseStake>=0?'+':''}${fmtN(t.pnlOnBaseStake,0)} ${esc(x.currency)}</td>
+    <td class="num">${fmtN(t.maxClose)} ${esc(x.currency)}</td><td class="num">${t.holdDays}</td>
+  </tr>`).join('');
+  return `<tr id="hist_${uid}" class="hist-detail" style="display:none"><td colspan="${cols}">
+    <div style="margin-bottom:6px;font-size:12px"><b>📜 Historia 5L [${esc(x.strategyName)}] na ${esc(x.ticker)}:</b> ${h.totalTrades} transakcji · ${h.wins}✅ / ${h.losses}❌ (WR ${fmtN(h.winRatePercent,1)}%) · Suma: <b class="${h.sumReturnPercent>=0?'pos':'neg'}">${fmtP(h.sumReturnPercent)}</b> · Śr.: ${fmtP(h.avgReturnPercent)} · Wynik (${stake}): <b class="${h.totalPnlBaseStake>=0?'pos':'neg'}">${h.totalPnlBaseStake>=0?'+':''}${fmtN(h.totalPnlBaseStake,0)} ${esc(x.currency)}</b></div>
+    <table class="subtbl"><thead><tr><th>#</th><th>Wejście</th><th class="num">Cena wej.</th><th>Wyjście</th><th class="num">Cena wyj.</th><th class="num">Zwrot %</th><th class="num">Wynik</th><th class="num">Max</th><th class="num">Dni</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+  </td></tr>`;
+}
+
+function earnCell(x){
+  if (!x.nextEarningsDate) return '<span class="muted">b/d</span>';
+  if (x.hasEarningsWarning) return `<span class="badge b-warn">⚠️ WYNIKI za ${x.sessionsToEarnings}s (${esc(x.nextEarningsDate)})</span>`;
+  return `<span class="muted">${esc(x.nextEarningsDate)} (${x.sessionsToEarnings}s)</span>`;
+}
+
+function renderEntryTable(targetId, items, isGold){
+  const el = document.getElementById(targetId);
+  if (!items || items.length === 0){ el.innerHTML = '<div class="empty">Brak nowych sygnałów wejścia w tej kategorii na ostatniej sesji.</div>'; return; }
+  const rows = items.map(x => {
+    const uid = ++uidSeq;
+    const arrow = x.adxDirection==='rising'?'▲':(x.adxDirection==='falling'?'▼':'▬');
+    const tgt = x.targetMeanPrice!=null ? `${fmtN(x.targetMeanPrice)} ${esc(x.currency)} <span class="${(x.upsideToTargetPercent||0)>=0?'pos':'neg'}">(${fmtP(x.upsideToTargetPercent)})</span>` : '<span class="muted">b/d</span>';
+    const pe = `${x.trailingPE!=null?fmtN(x.trailingPE,1):'-'} / ${x.forwardPE!=null?fmtN(x.forwardPE,1):'-'}`;
+    const hasH = x.history5Y && x.history5Y.totalTrades > 0;
+    const payload = esc(JSON.stringify({ strategyId:x.strategyId, strategyTag:x.strategyTag, tierCode:x.tierCode, ticker:x.ticker, yahooSymbol:x.yahooSymbol, companyName:x.companyName, market:x.market, currency:x.currency, currentPrice:x.currentPrice }));
+    return `<tr class="${isGold?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${hasH?1:0}">
+      <td><span class="badge ${isGold?'b-gold':'b-silver'}">${isGold?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+      <td><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
+      <td>${esc(x.companyName)}</td>
+      <td class="num"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
+      <td class="num">${tgt}</td>
+      <td class="num">SMA${x.smaPeriod}: ${fmtN(x.smaValue)}<br/><span class="muted" style="font-size:11px">${esc(x.exitRule)}: ${fmtN(x.exitThresholdPrice)}</span></td>
+      <td class="num"><b>${fmtN(x.adx,1)}</b> ${arrow}</td>
+      <td class="num">${pe}</td>
+      <td class="num ${x.revenueGrowthYoYPercent!=null?(x.revenueGrowthYoYPercent>=0?'pos':'neg'):'muted'}">${fmtP(x.revenueGrowthYoYPercent)}</td>
+      <td>${histCell(x.history5Y, uid)}</td>
+      <td>${earnCell(x)}</td>
+      <td><button class="btn-sm btn-buy" onclick='openBuyFromSignal(${payload})'>➕ Kupiłem</button></td>
+    </tr>` + (hasH ? histExpandRow(x, uid, 12) : '');
+  }).join('');
+  el.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th class="num">Kurs (20d)</th><th class="num">Cel anal.</th><th class="num">SMA / Wyjście</th><th class="num">ADX</th><th class="num">P/E / Fwd</th><th class="num">Przych. r/r</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderAll(){
+  uidSeq = 0;
+  const s = reportData?.summary;
+  const gold = reportData?.priorityEntries || [];
+  const silver = reportData?.standardEntries || [];
+  const exits = reportData?.exits || [];
+  const repOpenMap = {};
+  (reportData?.openPositions || []).concat(exits).forEach(x => { if (x.positionId) repOpenMap[x.positionId] = x; repOpenMap[x.ticker] = x; });
+
+  document.getElementById('hdrSub').textContent = reportData
+    ? `Sesja: ${reportData.referenceSessionDate} (USA: ${s.usReferenceDate||'b/d'} | GPW: ${s.gpwReferenceDate||'b/d'}) · Repo: ${cfg.repo} · Branch: ${cfg.branch} · Przeskanowano: ${s.totalScanned} spółek`
+    : `Połączono z ${cfg.repo} · Branch: ${cfg.branch} (oczekuje na pierwszy raport skanera)`;
+
+  document.getElementById('cntGold').textContent = `[${gold.length}]`;
+  document.getElementById('cntSilver').textContent = `[${silver.length}]`;
+  document.getElementById('cntExits').textContent = `[${exits.length}]`;
+  document.getElementById('cntOpen').textContent = `[${portfolio.openTrades.length}]`;
+  document.getElementById('cntClosed').textContent = `[${portfolio.closedTrades.length}]`;
+
+  renderEntryTable('tblGold', gold, true);
+  renderEntryTable('tblSilver', silver, false);
+
+  // Exits table
+  const exEl = document.getElementById('tblExits');
+  if (exits.length === 0){
+    exEl.innerHTML = '<div class="empty">Brak sygnałów zamknięcia dla Twoich pozycji na tej sesji.</div>';
+  } else {
+    const exRows = exits.map(x => {
+      const uid = ++uidSeq;
+      const isG = x.priority === 1;
+      const pid = esc(x.positionId || '');
+      return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${x.history5Y?.totalTrades?1:0}">
+        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+        <td><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
+        <td>${esc(x.companyName)}</td>
+        <td>${esc(x.entryOpenDate||'')} @ ${x.entryOpenPrice!=null?fmtN(x.entryOpenPrice):'b/d'} ${esc(x.currency)}</td>
+        <td class="num"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
+        <td class="num ${(x.returnSinceEntryPercent||0)>=0?'pos':'neg'}">${fmtP(x.returnSinceEntryPercent)}</td>
+        <td><span class="badge b-exit">🔴 ZAMKNIJ (${esc(x.exitRule)} &lt; ${fmtN(x.exitThresholdPrice)})</span></td>
+        <td>${histCell(x.history5Y, uid)}</td>
+        <td>${earnCell(x)}</td>
+        <td><button class="btn-sm btn-close" onclick="openCloseM('${pid}', ${x.currentPrice})">✅ Zamknij</button></td>
+      </tr>` + (x.history5Y?.totalTrades ? histExpandRow(x, uid, 10) : '');
+    }).join('');
+    exEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Zwrot %</th><th>Status</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${exRows}</tbody></table></div>`;
+  }
+
+  // Open portfolio table (from live moje_pozycje.json enriched with latest report prices!)
+  const opEl = document.getElementById('tblOpen');
+  let unUsd = 0, unPln = 0;
+  if (portfolio.openTrades.length === 0){
+    opEl.innerHTML = '<div class="empty">Twój portfel jest obecnie pusty — kliknij <b>➕ Kupiłem</b> przy sygnale powyżej lub <b>➕ Dodaj pozycję ręcznie</b>.</div>';
+  } else {
+    const opRows = portfolio.openTrades.map(t => {
+      const uid = ++uidSeq;
+      const live = repOpenMap[t.id] || repOpenMap[t.ticker];
+      const curPx = live ? live.currentPrice : t.entryPrice;
+      const ret = t.entryPrice > 0 ? ((curPx - t.entryPrice) / t.entryPrice) * 100.0 : 0;
+      const pnl = t.investedAmount * (ret / 100.0);
+      if (t.currency === 'PLN') unPln += pnl; else unUsd += pnl;
+      const isG = t.tierCode === 'PRIORYTET';
+      const statusHtml = live
+        ? (live.action === 'EXIT'
+            ? `<span class="badge b-exit">🔴 ZAMKNIJ (${esc(live.exitRule)})</span>`
+            : (live.exitRule === 'X2' && live.consecBelowSma === 1
+                ? `<span class="badge b-warn">⚠️ 1/2 poniżej SMA${live.smaPeriod}</span>`
+                : `<span class="badge b-ok">✅ ${esc(live.exitRule)}: ${fmtN(live.exitThresholdPrice)} (${fmtP(live.distToExitPercent)})</span>`))
+        : '<span class="muted">Śledzenie ruszy po kolejnej sesji</span>';
+      return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(t.market)}" data-tier="${esc(t.tierCode)}" data-earn="${live?.hasEarningsWarning?1:0}" data-hist="${live?.history5Y?.totalTrades?1:0}">
+        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(t.strategyTag)}</span></td>
+        <td><a class="tk" href="${tvUrl(t)}" target="_blank">${esc(t.ticker)}</a></td>
+        <td>${esc(t.companyName)}</td>
+        <td>${esc(t.entryDate)} @ ${fmtN(t.entryPrice)} ${esc(t.currency)}</td>
+        <td class="num"><b>${fmtN(curPx)} ${esc(t.currency)}</b>${sparkSvg(live?.sparklineCloses)}</td>
+        <td class="num">${fmtN(t.investedAmount,0)} ${esc(t.currency)}</td>
+        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,0)} ${esc(t.currency)}</span></td>
+        <td>${statusHtml}</td>
+        <td>${live ? histCell(live.history5Y, uid) : '<span class="muted">—</span>'}</td>
+        <td>${live ? earnCell(live) : '<span class="muted">b/d</span>'}</td>
+        <td class="muted">${esc(t.note||'')}</td>
+        <td>
+          <button class="btn-sm btn-close" onclick="openCloseM('${esc(t.id)}', ${curPx})">✅ Zamknij</button>
+          <button class="btn-sm" onclick="openEditM('${esc(t.id)}')">✏️</button>
+          <button class="btn-sm" onclick="delOpen('${esc(t.id)}')">🗑️</button>
+        </td>
+      </tr>` + (live?.history5Y?.totalTrades ? histExpandRow(live, uid, 12) : '');
+    }).join('');
+    opEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Kwota</th><th class="num">Zwrot / Zysk</th><th>Status / Próg</th><th>Historia 5L</th><th>Wyniki</th><th>Notatka</th><th>Akcje</th></tr></thead><tbody>${opRows}</tbody></table></div>`;
+  }
+
+  // Closed journal stats
+  const cl = portfolio.closedTrades;
+  let rUsd = 0, rPln = 0, wins = 0, losses = 0, sWin = 0, sLoss = 0, sRet = 0;
+  cl.forEach(x => {
+    const ret = x.realizedReturnPct ?? (((x.exitPrice - x.entryPrice) / x.entryPrice) * 100.0);
+    const pnl = x.realizedPnl ?? (x.investedAmount * (ret / 100.0));
+    if (x.currency === 'PLN') rPln += pnl; else rUsd += pnl;
+    sRet += ret;
+    if (pnl > 0){ wins++; sWin += pnl; } else { losses++; sLoss += Math.abs(pnl); }
+  });
+  const wr = cl.length ? (100 * wins / cl.length) : 0;
+  const pf = sLoss > 0 ? (sWin / sLoss) : (sWin > 0 ? 99.9 : 0);
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi gold"><div class="lbl">🥇 1. PRIORYTET (Złote)</div><div class="val" style="color:#fcd34d">${gold.length}</div><div class="hint">Nowe wejścia dzisiaj</div></div>
+    <div class="kpi silver"><div class="lbl">🥈 2. STANDARD (Srebrne)</div><div class="val">${silver.length}</div><div class="hint">Nowe wejścia dzisiaj</div></div>
+    <div class="kpi red"><div class="lbl">🔴 3. ZAMKNIĘCIA</div><div class="val" style="color:#f87171">${exits.length}</div><div class="hint">Sygnały wyjścia z portfela</div></div>
+    <div class="kpi port"><div class="lbl">📋 4. PORTFEL OTWARTY</div><div class="val" style="color:#60a5fa">${portfolio.openTrades.length}</div><div class="hint">Otw. zysk: ${unUsd>=0?'+':''}${fmtN(unUsd,0)} USD · ${unPln>=0?'+':''}${fmtN(unPln,0)} PLN</div></div>
+    <div class="kpi journal"><div class="lbl">📈 5. ZREALIZOWANY ZYSK</div><div class="val" style="font-size:18px;color:#5eead4">${rUsd>=0?'+':''}${fmtN(rUsd,0)} USD | ${rPln>=0?'+':''}${fmtN(rPln,0)} PLN</div><div class="hint">${cl.length} zamk. · WR ${fmtN(wr,1)}% · PF ${fmtN(pf,2)}</div></div>
+  `;
+
+  document.getElementById('journalKpis').innerHTML = `
+    <div class="kpi journal"><div class="lbl">Zysk zrealizowany (USA)</div><div class="val ${rUsd>=0?'pos':'neg'}">${rUsd>=0?'+':''}${fmtN(rUsd)} USD</div><div class="hint">Niezreal.: ${unUsd>=0?'+':''}${fmtN(unUsd)} USD</div></div>
+    <div class="kpi journal"><div class="lbl">Zysk zrealizowany (GPW)</div><div class="val ${rPln>=0?'pos':'neg'}">${rPln>=0?'+':''}${fmtN(rPln)} PLN</div><div class="hint">Niezreal.: ${unPln>=0?'+':''}${fmtN(unPln)} PLN</div></div>
+    <div class="kpi"><div class="lbl">Skuteczność (WR%)</div><div class="val">${fmtN(wr,1)}%</div><div class="hint">${wins}✅ wygranych · ${losses}❌ przegranych</div></div>
+    <div class="kpi"><div class="lbl">Profit Factor / Śr. zwrot</div><div class="val">${fmtN(pf,2)}</div><div class="hint">Śr. zwrot: ${fmtP(cl.length ? sRet/cl.length : 0)}</div></div>
+  `;
+
+  const clEl = document.getElementById('tblClosed');
+  if (cl.length === 0){
+    clEl.innerHTML = '<div class="empty">Brak zamkniętych transakcji w dzienniku.</div>';
+  } else {
+    clEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Otwarcie</th><th class="num">Cena otw.</th><th>Zamknięcie</th><th class="num">Cena zamk.</th><th class="num">Kwota</th><th class="num">Zwrot %</th><th class="num">Zysk</th><th>Notatka</th><th></th></tr></thead><tbody>${cl.map(x => {
+      const ret = x.realizedReturnPct ?? (((x.exitPrice - x.entryPrice) / x.entryPrice) * 100.0);
+      const pnl = x.realizedPnl ?? (x.investedAmount * (ret / 100.0));
+      const isG = x.tierCode === 'PRIORYTET';
+      return `<tr class="${isG?'row-gold':'row-silver'}">
+        <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+        <td><b>${esc(x.ticker)}</b></td><td>${esc(x.companyName)}</td>
+        <td>${esc(x.entryDate)}</td><td class="num">${fmtN(x.entryPrice)} ${esc(x.currency)}</td>
+        <td>${esc(x.exitDate||'')}</td><td class="num">${fmtN(x.exitPrice)} ${esc(x.currency)}</td>
+        <td class="num">${fmtN(x.investedAmount,0)} ${esc(x.currency)}</td>
+        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}</td>
+        <td class="num ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}${fmtN(pnl)} ${esc(x.currency)}</td>
+        <td class="muted">${esc(x.note||'')}</td>
+        <td><button class="btn-sm" onclick="delClosed('${esc(x.id)}')">🗑️</button></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+  applyF();
+}
+
+function selectStratById(id){
+  const sel = document.getElementById('bmStrat');
+  for (let o of sel.options) if (o.value.startsWith(id + '|')) { sel.value = o.value; break; }
+}
+
+function openBuyFromSignal(d){
+  document.getElementById('bmMode').value = 'add';
+  document.getElementById('bmId').value = `${d.strategyId}_${d.ticker}_${Date.now()}`;
+  document.getElementById('bmTitle').textContent = `➕ Kupiłem: ${d.ticker}`;
+  selectStratById(d.strategyId);
+  document.getElementById('bmTicker').value = d.ticker;
+  document.getElementById('bmCompany').value = d.companyName;
+  document.getElementById('bmDate').value = new Date().toISOString().substring(0,10);
+  document.getElementById('bmPrice').value = d.currentPrice;
+  document.getElementById('bmAmount').value = d.currency === 'PLN' ? 4000 : 1000;
+  document.getElementById('bmNote').value = '';
+  document.getElementById('buyModal').classList.add('open');
+}
+
+function openManualBuy(){
+  document.getElementById('bmMode').value = 'add';
+  document.getElementById('bmId').value = `man_${Date.now()}`;
+  document.getElementById('bmTitle').textContent = '➕ Dodaj pozycję ręcznie';
+  document.getElementById('bmTicker').value = '';
+  document.getElementById('bmCompany').value = '';
+  document.getElementById('bmDate').value = new Date().toISOString().substring(0,10);
+  document.getElementById('bmPrice').value = '';
+  document.getElementById('bmAmount').value = 1000;
+  document.getElementById('bmNote').value = '';
+  document.getElementById('buyModal').classList.add('open');
+}
+
+function openEditM(id){
+  const t = portfolio.openTrades.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('bmMode').value = 'edit';
+  document.getElementById('bmId').value = t.id;
+  document.getElementById('bmTitle').textContent = `✏️ Edytuj: ${t.ticker}`;
+  selectStratById(t.strategyId);
+  document.getElementById('bmTicker').value = t.ticker;
+  document.getElementById('bmCompany').value = t.companyName;
+  document.getElementById('bmDate').value = t.entryDate;
+  document.getElementById('bmPrice').value = t.entryPrice;
+  document.getElementById('bmAmount').value = t.investedAmount;
+  document.getElementById('bmNote').value = t.note || '';
+  document.getElementById('buyModal').classList.add('open');
+}
+
+async function submitBuy(){
+  const mode = document.getElementById('bmMode').value;
+  const id = document.getElementById('bmId').value;
+  const [strategyId, strategyTag, tierCode, market, currency] = document.getElementById('bmStrat').value.split('|');
+  const ticker = document.getElementById('bmTicker').value.trim().toUpperCase();
+  const companyName = document.getElementById('bmCompany').value.trim() || ticker;
+  const entryDate = document.getElementById('bmDate').value;
+  const entryPrice = parseFloat(document.getElementById('bmPrice').value);
+  const investedAmount = parseFloat(document.getElementById('bmAmount').value);
+  const note = document.getElementById('bmNote').value.trim();
+  if (!ticker || !(entryPrice > 0) || !(investedAmount > 0)){ toast('Uzupełnij ticker, cenę i kwotę > 0.', true); return; }
+
+  const yahooSymbol = market === 'GPW' ? `${ticker}.WA` : ticker.replace('.','-');
+  const rec = { id, strategyId, strategyTag, tierCode, ticker, yahooSymbol, companyName, market, currency, entryDate, entryPrice, investedAmount, note };
+  if (mode === 'edit'){
+    const idx = portfolio.openTrades.findIndex(x => x.id === id);
+    if (idx >= 0) portfolio.openTrades[idx] = rec;
+  } else {
+    portfolio.openTrades.unshift(rec);
+  }
+  closeM('buyModal');
+  await savePortfolioToGitHub(`${mode==='edit'?'Edycja':'Dodanie'} ${ticker} (${strategyTag}) @ ${entryPrice}`);
+}
+
+function openCloseM(id, curPx){
+  const t = portfolio.openTrades.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('cmId').value = t.id;
+  document.getElementById('cmLabel').value = `${t.ticker} (${t.strategyTag}) · Wejście: ${t.entryDate} @ ${t.entryPrice} ${t.currency}`;
+  document.getElementById('cmDate').value = new Date().toISOString().substring(0,10);
+  document.getElementById('cmPrice').value = curPx || t.entryPrice;
+  document.getElementById('cmNote').value = t.note || '';
+  document.getElementById('closeModal').classList.add('open');
+}
+
+async function submitClose(){
+  const id = document.getElementById('cmId').value;
+  const idx = portfolio.openTrades.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const exitPrice = parseFloat(document.getElementById('cmPrice').value);
+  const exitDate = document.getElementById('cmDate').value;
+  const note = document.getElementById('cmNote').value.trim();
+  if (!(exitPrice > 0)){ toast('Podaj cenę zamknięcia > 0.', true); return; }
+
+  const t = portfolio.openTrades[idx];
+  const ret = ((exitPrice - t.entryPrice) / t.entryPrice) * 100.0;
+  const pnl = t.investedAmount * (ret / 100.0);
+  portfolio.openTrades.splice(idx, 1);
+  portfolio.closedTrades.unshift({
+    ...t, exitDate, exitPrice,
+    realizedReturnPct: Math.round(ret * 100) / 100,
+    realizedPnl: Math.round(pnl * 100) / 100,
+    note
+  });
+  closeM('closeModal');
+  await savePortfolioToGitHub(`Zamknięcie ${t.ticker} @ ${exitPrice} (${ret>=0?'+':''}${ret.toFixed(1)}%)`);
+}
+
+async function delOpen(id){
+  if (!confirm('Usunąć tę otwartą pozycję?')) return;
+  const t = portfolio.openTrades.find(x => x.id === id);
+  portfolio.openTrades = portfolio.openTrades.filter(x => x.id !== id);
+  await savePortfolioToGitHub(`Usunięcie otwartej pozycji ${t?.ticker||id}`);
+}
+
+async function delClosed(id){
+  if (!confirm('Usunąć tę zamkniętą transakcję z dziennika?')) return;
+  const t = portfolio.closedTrades.find(x => x.id === id);
+  portfolio.closedTrades = portfolio.closedTrades.filter(x => x.id !== id);
+  await savePortfolioToGitHub(`Usunięcie z dziennika ${t?.ticker||id}`);
+}
+
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+function toggleHist(uid){ const e = document.getElementById('hist_' + uid); if (e) e.style.display = (e.style.display==='none'||!e.style.display)?'table-row':'none'; }
+function setF(f, btn){ curF = f; document.querySelectorAll('.toolbar .btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); applyF(); }
+function applyF(){
+  const q = (document.getElementById('q').value||'').trim().toLowerCase();
+  document.querySelectorAll('tbody tr[data-mkt]').forEach(tr => {
+    let ok = true;
+    if (curF==='GOLD') ok = tr.dataset.tier==='PRIORYTET';
+    else if (curF==='SILVER') ok = tr.dataset.tier==='STANDARD';
+    else if (curF==='USA') ok = tr.dataset.mkt==='USA';
+    else if (curF==='GPW') ok = tr.dataset.mkt==='GPW';
+    else if (curF==='HIST') ok = tr.dataset.hist==='1';
+    else if (curF==='EARN') ok = tr.dataset.earn==='1';
+    if (ok && q) ok = tr.textContent.toLowerCase().includes(q);
+    tr.style.display = ok ? '' : 'none';
+    const hr = document.getElementById('hist_' + tr.dataset.uid);
+    if (hr && !ok) hr.style.display = 'none';
+  });
+}
+function exportJson(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(portfolio, null, 2)], { type:'application/json' }));
+  a.download = `moje_pozycje_${cfg.branch}.json`;
+  a.click();
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
