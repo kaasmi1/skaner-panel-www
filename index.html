@@ -202,7 +202,7 @@ a.tk:hover{text-decoration:underline}
     <input type="hidden" id="bmMode" value="add"/>
     <input type="hidden" id="bmId"/>
     <div class="fld"><label>Strategia</label>
-      <select id="bmStrat">
+      <select id="bmStrat" onchange="updBuyPreview()">
         <option value="NDX_SMA50_E2_X1|NASDAQ-100 · SMA50 · E2→X1|PRIORYTET|USA|USD">🥇 NASDAQ-100 · SMA50 · E2→X1</option>
         <option value="NDX_SMA30_E2_X1|NASDAQ-100 · SMA30 · E2→X1|PRIORYTET|USA|USD">🥇 NASDAQ-100 · SMA30 · E2→X1</option>
         <option value="SP500_SMA50_E17_X1|S&P 500 · SMA50 · E17→X1|PRIORYTET|USA|USD">🥇 S&P 500 · SMA50 · E17→X1</option>
@@ -216,8 +216,9 @@ a.tk:hover{text-decoration:underline}
     <div class="fld"><label>Ticker (np. AAPL lub PKO)</label><input id="bmTicker" placeholder="AAPL"/></div>
     <div class="fld"><label>Nazwa spółki</label><input id="bmCompany" placeholder="Apple Inc."/></div>
     <div class="fld"><label>Data otwarcia (YYYY-MM-DD)</label><input id="bmDate" type="date"/></div>
-    <div class="fld"><label>Faktyczna cena otwarcia</label><input id="bmPrice" type="number" step="0.01"/></div>
-    <div class="fld"><label>Zainwestowana kwota (USD / PLN)</label><input id="bmAmount" type="number" step="10"/></div>
+    <div class="fld"><label>Faktyczna cena otwarcia</label><input id="bmPrice" type="number" step="0.01" oninput="updBuyPreview()"/></div>
+    <div class="fld"><label>Wolumen (ilość akcji)</label><input id="bmShares" type="number" step="any" min="0.0001" placeholder="np. 10 lub 2.5" oninput="updBuyPreview()"/></div>
+    <div id="bmValHint" style="font-size:12px;color:var(--muted);margin:-4px 0 10px">Wartość pozycji: —</div>
     <div class="fld"><label>Notatka (opcjonalnie)</label><input id="bmNote" placeholder="np. XTB / otwarcie"/></div>
     <div class="modal-act">
       <button class="btn" onclick="closeM('buyModal')">Anuluj</button>
@@ -258,6 +259,20 @@ function b64Dec(s){ return decodeURIComponent(escape(atob(s.replace(/\n/g,''))))
 function b64Enc(s){ return btoa(unescape(encodeURIComponent(s))); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtN(v,d=2){ return Number(v).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtSh(v){
+  const n = Number(v || 0);
+  if (!n) return '—';
+  return Number.isInteger(n) ? n.toLocaleString('pl-PL') : n.toLocaleString('pl-PL',{minimumFractionDigits:0,maximumFractionDigits:4});
+}
+function getShares(t){
+  if (t.shares != null && Number(t.shares) > 0) return Number(t.shares);
+  if (t.entryPrice > 0 && t.investedAmount > 0) return Number(t.investedAmount) / Number(t.entryPrice);
+  return 0;
+}
+function getInvested(t){
+  if (t.shares != null && Number(t.shares) > 0 && t.entryPrice > 0) return Number(t.shares) * Number(t.entryPrice);
+  return Number(t.investedAmount || 0);
+}
 function fmtP(v){ return v==null?'b/d':((v>=0?'+':'')+fmtN(v,1)+'%'); }
 function toast(msg, err=false){
   const t = document.getElementById('toast');
@@ -347,7 +362,11 @@ async function ghGetFile(path){
     headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GitHub HTTP ${res.status} (${path})`);
+  if (!res.ok) {
+    let det = '';
+    try { const ej = await res.json(); if (ej?.message) det = ` — ${ej.message}`; } catch{}
+    throw new Error(`GitHub HTTP ${res.status} (${path})${det}`);
+  }
   const j = await res.json();
   return { sha: j.sha, json: JSON.parse(b64Dec(j.content)) };
 }
@@ -543,8 +562,10 @@ function renderAll(){
       const uid = ++uidSeq;
       const live = repOpenMap[t.id] || repOpenMap[t.ticker];
       const curPx = live ? live.currentPrice : t.entryPrice;
+      const sh = getShares(t);
+      const inv = getInvested(t);
       const ret = t.entryPrice > 0 ? ((curPx - t.entryPrice) / t.entryPrice) * 100.0 : 0;
-      const pnl = t.investedAmount * (ret / 100.0);
+      const pnl = sh > 0 ? sh * (curPx - t.entryPrice) : inv * (ret / 100.0);
       if (t.currency === 'PLN') unPln += pnl; else unUsd += pnl;
       const isG = t.tierCode === 'PRIORYTET';
       const statusHtml = live
@@ -560,8 +581,8 @@ function renderAll(){
         <td>${esc(t.companyName)}</td>
         <td>${esc(t.entryDate)} @ ${fmtN(t.entryPrice)} ${esc(t.currency)}</td>
         <td class="num"><b>${fmtN(curPx)} ${esc(t.currency)}</b>${sparkSvg(live?.sparklineCloses)}</td>
-        <td class="num">${fmtN(t.investedAmount,0)} ${esc(t.currency)}</td>
-        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,0)} ${esc(t.currency)}</span></td>
+        <td class="num"><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(t.currency)}</span></td>
+        <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,2)} ${esc(t.currency)}</span></td>
         <td>${statusHtml}</td>
         <td>${live ? histCell(live.history5Y, uid) : '<span class="muted">—</span>'}</td>
         <td>${live ? earnCell(live) : '<span class="muted">b/d</span>'}</td>
@@ -573,7 +594,7 @@ function renderAll(){
         </td>
       </tr>` + (live?.history5Y?.totalTrades ? histExpandRow(live, uid, 12) : '');
     }).join('');
-    opEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Kwota</th><th class="num">Zwrot / Zysk</th><th>Status / Próg</th><th>Historia 5L</th><th>Wyniki</th><th>Notatka</th><th>Akcje</th></tr></thead><tbody>${opRows}</tbody></table></div>`;
+    opEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Wolumen / Wart.</th><th class="num">Zwrot / Zysk</th><th>Status / Próg</th><th>Historia 5L</th><th>Wyniki</th><th>Notatka</th><th>Akcje</th></tr></thead><tbody>${opRows}</tbody></table></div>`;
   }
 
   // Closed journal stats
@@ -581,7 +602,9 @@ function renderAll(){
   let rUsd = 0, rPln = 0, wins = 0, losses = 0, sWin = 0, sLoss = 0, sRet = 0;
   cl.forEach(x => {
     const ret = x.realizedReturnPct ?? (((x.exitPrice - x.entryPrice) / x.entryPrice) * 100.0);
-    const pnl = x.realizedPnl ?? (x.investedAmount * (ret / 100.0));
+    const sh = getShares(x);
+    const inv = getInvested(x);
+    const pnl = x.realizedPnl ?? (sh > 0 ? sh * (x.exitPrice - x.entryPrice) : inv * (ret / 100.0));
     if (x.currency === 'PLN') rPln += pnl; else rUsd += pnl;
     sRet += ret;
     if (pnl > 0){ wins++; sWin += pnl; } else { losses++; sLoss += Math.abs(pnl); }
@@ -608,16 +631,18 @@ function renderAll(){
   if (cl.length === 0){
     clEl.innerHTML = '<div class="empty">Brak zamkniętych transakcji w dzienniku.</div>';
   } else {
-    clEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Otwarcie</th><th class="num">Cena otw.</th><th>Zamknięcie</th><th class="num">Cena zamk.</th><th class="num">Kwota</th><th class="num">Zwrot %</th><th class="num">Zysk</th><th>Notatka</th><th></th></tr></thead><tbody>${cl.map(x => {
+    clEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Otwarcie</th><th class="num">Cena otw.</th><th>Zamknięcie</th><th class="num">Cena zamk.</th><th class="num">Wolumen / Wart.</th><th class="num">Zwrot %</th><th class="num">Zysk</th><th>Notatka</th><th></th></tr></thead><tbody>${cl.map(x => {
+      const sh = getShares(x);
+      const inv = getInvested(x);
       const ret = x.realizedReturnPct ?? (((x.exitPrice - x.entryPrice) / x.entryPrice) * 100.0);
-      const pnl = x.realizedPnl ?? (x.investedAmount * (ret / 100.0));
+      const pnl = x.realizedPnl ?? (sh > 0 ? sh * (x.exitPrice - x.entryPrice) : inv * (ret / 100.0));
       const isG = x.tierCode === 'PRIORYTET';
       return `<tr class="${isG?'row-gold':'row-silver'}">
         <td><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
         <td><b>${esc(x.ticker)}</b></td><td>${esc(x.companyName)}</td>
         <td>${esc(x.entryDate)}</td><td class="num">${fmtN(x.entryPrice)} ${esc(x.currency)}</td>
         <td>${esc(x.exitDate||'')}</td><td class="num">${fmtN(x.exitPrice)} ${esc(x.currency)}</td>
-        <td class="num">${fmtN(x.investedAmount,0)} ${esc(x.currency)}</td>
+        <td class="num"><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(x.currency)}</span></td>
         <td class="num ${ret>=0?'pos':'neg'}">${fmtP(ret)}</td>
         <td class="num ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}${fmtN(pnl)} ${esc(x.currency)}</td>
         <td class="muted">${esc(x.note||'')}</td>
@@ -633,6 +658,15 @@ function selectStratById(id){
   for (let o of sel.options) if (o.value.startsWith(id + '|')) { sel.value = o.value; break; }
 }
 
+function updBuyPreview(){
+  const px = parseFloat(document.getElementById('bmPrice').value);
+  const sh = parseFloat(document.getElementById('bmShares').value);
+  const cur = (document.getElementById('bmStrat').value.split('|')[4]) || 'USD';
+  const el = document.getElementById('bmValHint');
+  if (px > 0 && sh > 0) el.innerHTML = `Wartość pozycji: <b>${fmtN(px * sh, 2)} ${esc(cur)}</b> (${fmtSh(sh)} szt. × ${fmtN(px, 2)})`;
+  else el.textContent = 'Wartość pozycji: —';
+}
+
 function openBuyFromSignal(d){
   document.getElementById('bmMode').value = 'add';
   document.getElementById('bmId').value = `${d.strategyId}_${d.ticker}_${Date.now()}`;
@@ -642,8 +676,10 @@ function openBuyFromSignal(d){
   document.getElementById('bmCompany').value = d.companyName;
   document.getElementById('bmDate').value = new Date().toISOString().substring(0,10);
   document.getElementById('bmPrice').value = d.currentPrice;
-  document.getElementById('bmAmount').value = d.currency === 'PLN' ? 4000 : 1000;
+  const baseStake = d.currency === 'PLN' ? 4000 : 1000;
+  document.getElementById('bmShares').value = d.currentPrice > 0 ? Math.max(1, Math.round(baseStake / d.currentPrice)) : 1;
   document.getElementById('bmNote').value = '';
+  updBuyPreview();
   document.getElementById('buyModal').classList.add('open');
 }
 
@@ -655,8 +691,9 @@ function openManualBuy(){
   document.getElementById('bmCompany').value = '';
   document.getElementById('bmDate').value = new Date().toISOString().substring(0,10);
   document.getElementById('bmPrice').value = '';
-  document.getElementById('bmAmount').value = 1000;
+  document.getElementById('bmShares').value = '';
   document.getElementById('bmNote').value = '';
+  updBuyPreview();
   document.getElementById('buyModal').classList.add('open');
 }
 
@@ -671,8 +708,10 @@ function openEditM(id){
   document.getElementById('bmCompany').value = t.companyName;
   document.getElementById('bmDate').value = t.entryDate;
   document.getElementById('bmPrice').value = t.entryPrice;
-  document.getElementById('bmAmount').value = t.investedAmount;
+  const sh = getShares(t);
+  document.getElementById('bmShares').value = sh > 0 ? Math.round(sh * 10000) / 10000 : '';
   document.getElementById('bmNote').value = t.note || '';
+  updBuyPreview();
   document.getElementById('buyModal').classList.add('open');
 }
 
@@ -684,12 +723,13 @@ async function submitBuy(){
   const companyName = document.getElementById('bmCompany').value.trim() || ticker;
   const entryDate = document.getElementById('bmDate').value;
   const entryPrice = parseFloat(document.getElementById('bmPrice').value);
-  const investedAmount = parseFloat(document.getElementById('bmAmount').value);
+  const shares = parseFloat(document.getElementById('bmShares').value);
   const note = document.getElementById('bmNote').value.trim();
-  if (!ticker || !(entryPrice > 0) || !(investedAmount > 0)){ toast('Uzupełnij ticker, cenę i kwotę > 0.', true); return; }
+  if (!ticker || !(entryPrice > 0) || !(shares > 0)){ toast('Uzupełnij ticker, cenę i wolumen (ilość akcji) > 0.', true); return; }
 
+  const investedAmount = Math.round(shares * entryPrice * 100) / 100;
   const yahooSymbol = market === 'GPW' ? `${ticker}.WA` : ticker.replace('.','-');
-  const rec = { id, strategyId, strategyTag, tierCode, ticker, yahooSymbol, companyName, market, currency, entryDate, entryPrice, investedAmount, note };
+  const rec = { id, strategyId, strategyTag, tierCode, ticker, yahooSymbol, companyName, market, currency, entryDate, entryPrice, shares, investedAmount, note };
   if (mode === 'edit'){
     const idx = portfolio.openTrades.findIndex(x => x.id === id);
     if (idx >= 0) portfolio.openTrades[idx] = rec;
@@ -697,14 +737,15 @@ async function submitBuy(){
     portfolio.openTrades.unshift(rec);
   }
   closeM('buyModal');
-  await savePortfolioToGitHub(`${mode==='edit'?'Edycja':'Dodanie'} ${ticker} (${strategyTag}) @ ${entryPrice}`);
+  await savePortfolioToGitHub(`${mode==='edit'?'Edycja':'Dodanie'} ${ticker} (${fmtSh(shares)} szt. @ ${entryPrice})`);
 }
 
 function openCloseM(id, curPx){
   const t = portfolio.openTrades.find(x => x.id === id);
   if (!t) return;
+  const sh = getShares(t);
   document.getElementById('cmId').value = t.id;
-  document.getElementById('cmLabel').value = `${t.ticker} (${t.strategyTag}) · Wejście: ${t.entryDate} @ ${t.entryPrice} ${t.currency}`;
+  document.getElementById('cmLabel').value = `${t.ticker} (${t.strategyTag}) · ${fmtSh(sh)} szt. @ ${t.entryPrice} ${t.currency} (${t.entryDate})`;
   document.getElementById('cmDate').value = new Date().toISOString().substring(0,10);
   document.getElementById('cmPrice').value = curPx || t.entryPrice;
   document.getElementById('cmNote').value = t.note || '';
@@ -721,17 +762,20 @@ async function submitClose(){
   if (!(exitPrice > 0)){ toast('Podaj cenę zamknięcia > 0.', true); return; }
 
   const t = portfolio.openTrades[idx];
+  const sh = getShares(t);
+  const inv = getInvested(t);
   const ret = ((exitPrice - t.entryPrice) / t.entryPrice) * 100.0;
-  const pnl = t.investedAmount * (ret / 100.0);
+  const pnl = sh > 0 ? sh * (exitPrice - t.entryPrice) : inv * (ret / 100.0);
   portfolio.openTrades.splice(idx, 1);
   portfolio.closedTrades.unshift({
-    ...t, exitDate, exitPrice,
+    ...t, shares: sh > 0 ? sh : t.shares, investedAmount: Math.round(inv * 100) / 100,
+    exitDate, exitPrice,
     realizedReturnPct: Math.round(ret * 100) / 100,
     realizedPnl: Math.round(pnl * 100) / 100,
     note
   });
   closeM('closeModal');
-  await savePortfolioToGitHub(`Zamknięcie ${t.ticker} @ ${exitPrice} (${ret>=0?'+':''}${ret.toFixed(1)}%)`);
+  await savePortfolioToGitHub(`Zamknięcie ${t.ticker} (${fmtSh(sh)} szt.) @ ${exitPrice} (${ret>=0?'+':''}${ret.toFixed(1)}%)`);
 }
 
 async function delOpen(id){
