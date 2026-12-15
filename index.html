@@ -87,6 +87,16 @@ tr.hist-detail.open{display:table-row}
 body.light tr.hist-detail{background:#f0f5fc}
 tr.hist-detail td{padding:10px 14px;white-space:normal}
 .sub-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.drawer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.d-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.d-box h4{margin:0 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.d-kv{display:flex;justify-content:space-between;gap:10px;font-size:12.4px;padding:3px 0}
+.d-kv span:first-child{color:var(--muted)}
+.d-kv span:last-child{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;color:var(--text);text-align:right}
+.d-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.d-link{display:inline-flex;align-items:center;gap:4px;font-size:11.6px;font-weight:600;color:#60a5fa;text-decoration:none;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--card2)}
+.d-link:hover{border-color:#60a5fa}
+.avg-hint{display:inline-block;font-size:10.6px;color:var(--muted);margin-top:2px;font-weight:500}
 .subtbl{width:100%;border-collapse:collapse;font-size:11.7px;background:var(--bg);border:1px solid var(--border)}
 .subtbl th,.subtbl td{padding:5px 8px;border-bottom:1px solid var(--border)}
 .badge{display:inline-block;padding:2px 7.5px;border-radius:999px;font-size:11px;font-weight:700}
@@ -166,11 +176,12 @@ a.tk:hover{text-decoration:underline}
     flex:1;padding:9px 8px;font-size:13px;border-radius:8px;text-align:center
   }
 
-  /* Rozwijana historia 5L w karcie mobilnej */
+  /* Rozwijana historia 5L + profil techniczny w karcie mobilnej */
   .tbl-wrap > table:not(.subtbl) > tbody > tr.hist-detail.open{
     display:block !important;border-radius:11px;margin:-4px 0 12px;border:1px solid var(--border);overflow:hidden
   }
   .tbl-wrap > table:not(.subtbl) > tbody > tr.hist-detail > td{display:block;padding:10px}
+  .drawer{grid-template-columns:1fr;gap:8px}
   .subtbl{font-size:11px;min-width:520px}
 
   /* Tabela zasad 8 strategii jako karty pionowe */
@@ -263,7 +274,7 @@ a.tk:hover{text-decoration:underline}
 
   <section id="secGold" class="sec-gold">
     <h2><span>🥇 1. PRIORYTET — ZŁOTE WEJŚCIA <span id="cntGold">[0]</span></span></h2>
-    <p class="sec-desc">NASDAQ-100 SMA 50/30 E2–X1 · S&amp;P 500 SMA 50 E17–X1. Kliknij <b>📜</b>, aby zobaczyć 5-letnią historię tej taktyki na danej spółce.</p>
+    <p class="sec-desc">NASDAQ-100 SMA 50/30 E2–X1 · S&amp;P 500 SMA 50 E17–X1. Kliknij <b>📊 Profil</b> lub <b>📜</b>, aby zobaczyć Profil Techniczny (ADX, +DI/−DI, ATR), średni czas trzymania taktyki oraz 5-letnią historię na spółce.</p>
     <div id="tblGold"></div>
   </section>
 
@@ -309,6 +320,7 @@ a.tk:hover{text-decoration:underline}
             <th>Strategia / Indeks</th>
             <th>Warunki WEJŚCIA (kupno na Open kolejnej sesji)</th>
             <th>Warunki WYJŚCIA (sprzedaż na Open kolejnej sesji)</th>
+            <th>Śr. czas trzymania / Backtest (2023–2026)</th>
           </tr>
         </thead>
         <tbody>
@@ -317,48 +329,56 @@ a.tk:hover{text-decoration:underline}
             <td class="m-nolbl"><b>NASDAQ-100 · SMA50 · E2→X1</b></td>
             <td data-label="Warunki wejścia"><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (poprzednia sesja <code>Close ≤ SMA 50</code>, aktualna <code>Close &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
             <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 38,9 dni</b> (146 wyjść)<br/><span class="muted">Ocena S·100 · PF 3,70 · ROC +66,0%</span></td>
           </tr>
           <tr class="row-gold">
             <td class="m-nolbl"><span class="badge b-gold">🥇 PRIORYTET</span></td>
             <td class="m-nolbl"><b>NASDAQ-100 · SMA30 · E2→X1</b></td>
             <td data-label="Warunki wejścia"><b>E2 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (poprzednia sesja <code>Close ≤ SMA 30</code>, aktualna <code>Close &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX[dziś] &gt; ADX[wczoraj]</code>).</td>
             <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 30</b> (<code>Close &lt; SMA 30</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 29,0 dni</b> (99 wyjść)<br/><span class="muted">Ocena S·97 · PF 3,16 · ROC +62,6%</span></td>
           </tr>
           <tr class="row-gold">
             <td class="m-nolbl"><span class="badge b-gold">🥇 PRIORYTET</span></td>
             <td class="m-nolbl"><b>S&amp;P 500 · SMA50 · E17→X1</b></td>
             <td data-label="Warunki wejścia"><b>E17 (SMA 50):</b> Cena powyżej <b>rosnącej SMA 200</b> (<code>Close &gt; SMA 200↑</code>), <b>CHOP(14) &lt; 55</b> (rynek trendowy), świeże wybicie powyżej bufora <b><code>SMA 50 + 0,25·ATR(14)</code></b>, <b>ADX(14) w przedziale 20–38 rosnący</b> przy <code>+DI &gt; −DI</code>, wolumen wybicia <b>&gt; 1,3× średniej z 20 sesji</b> oraz <b>RSI(14) &lt; 70</b>.</td>
             <td data-label="Warunki wyjścia"><b>X1:</b> Zamknięcie <b>1 sesji poniżej SMA 50</b> (<code>Close &lt; SMA 50</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 50,0 dni</b> (185 wyjść)<br/><span class="muted">Ocena S·88 · PF 2,95 · ROC +39,6%</span></td>
           </tr>
           <tr class="row-silver">
             <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
             <td class="m-nolbl"><b>WIG20 · SMA30 · E1→X3</b></td>
             <td data-label="Warunki wejścia"><b>E1 (SMA 30):</b> Przejście ceny od dołu przez SMA 30 (<code>Close[wczoraj] ≤ SMA 30</code>, <code>Close[dziś] &gt; SMA 30</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
             <td data-label="Warunki wyjścia"><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 30 − 0,5·ATR(14)</code></b>.</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 34,9 dni</b> (128 wyjść)<br/><span class="muted">Ocena S·97 · PF 3,18 · ROC +45,7%</span></td>
           </tr>
           <tr class="row-silver">
             <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
             <td class="m-nolbl"><b>WIG20 · SMA50 · E1→X3</b></td>
             <td data-label="Warunki wejścia"><b>E1 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 25–35</b>.</td>
             <td data-label="Warunki wyjścia"><b>X3:</b> Zamknięcie sesji poniżej bufora zmienności <b><code>SMA 50 − 0,5·ATR(14)</code></b>.</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 47,7 dni</b> (72 wyjścia)<br/><span class="muted">Ocena S·87 · PF 2,93 · ROC +37,3%</span></td>
           </tr>
           <tr class="row-silver">
             <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
             <td class="m-nolbl"><b>mWIG40 · SMA30 · E5→X2</b></td>
             <td data-label="Warunki wejścia"><b>E5 (SMA 30):</b> Przejście ceny od dołu przez SMA 30, <b>ADX(14) w przedziale 25–35</b> oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
             <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 30</b> (<code>2× Close &lt; SMA 30</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 25,5 dni</b> (166 wyjść)<br/><span class="muted">Ocena S·91 · PF 2,57 · ROC +46,1%</span></td>
           </tr>
           <tr class="row-silver">
             <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
             <td class="m-nolbl"><b>mWIG40 · SMA50 · E6→X2</b></td>
             <td data-label="Warunki wejścia"><b>E6 (SMA 50):</b> Przejście ceny od dołu przez SMA 50, <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>) oraz filtr głównego trendu: <b><code>Close &gt; SMA 200</code> przy rosnącej SMA 200</b> (<code>SMA 200↑</code>).</td>
             <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 45,0 dni</b> (50 wyjść)<br/><span class="muted">Ocena S·94 · PF 3,42 · ROC +49,5%</span></td>
           </tr>
           <tr class="row-silver">
             <td class="m-nolbl"><span class="badge b-silver">🥈 STANDARD</span></td>
             <td class="m-nolbl"><b>S&amp;P 500 · SMA50 · E2→X2</b></td>
             <td data-label="Warunki wejścia"><b>E2 (SMA 50):</b> Przejście ceny od dołu przez SMA 50 (<code>Close[wczoraj] ≤ SMA 50</code>, <code>Close[dziś] &gt; SMA 50</code>) oraz <b>ADX(14) w przedziale 20–25 i rosnący</b> (<code>ADX↑</code>).</td>
             <td data-label="Warunki wyjścia"><b>X2:</b> Zamknięcie <b>2 kolejnych sesji z rzędu poniżej SMA 50</b> (<code>2× Close &lt; SMA 50</code>).</td>
+            <td data-label="Śr. czas trzymania / Backtest"><b>⏱️ 44,8 dni</b> (748 wyjść)<br/><span class="muted">Ocena A·72 · PF 2,25 · ROC +30,5%</span></td>
           </tr>
         </tbody>
       </table>
@@ -642,28 +662,89 @@ function sparkSvg(pts){
   return `<svg class="spark" width="52" height="16" viewBox="0 0 52 16"><polyline fill="none" stroke="${col}" stroke-width="1.5" points="${coords}"/></svg>`;
 }
 
-function tvUrl(x){ return x.market === 'GPW' ? `https://www.tradingview.com/chart/?symbol=GPW:${encodeURIComponent(x.ticker)}` : `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(x.ticker)}`; }
+const STRAT_META = {
+  'NDX_SMA50_E2_X1':    { grade:'S', score:100, pf:3.70, wr:38.4, bk:247.7, roc:66.0, avgDays:38.9, exits:146 },
+  'NDX_SMA30_E2_X1':    { grade:'S', score:97,  pf:3.16, wr:43.4, bk:246.1, roc:62.6, avgDays:29.0, exits:99  },
+  'SP500_SMA50_E17_X1': { grade:'S', score:88,  pf:2.95, wr:35.7, bk:152.0, roc:39.6, avgDays:50.0, exits:185 },
+  'WIG20_SMA30_E1_X3':  { grade:'S', score:97,  pf:3.18, wr:43.8, bk:215.8, roc:45.7, avgDays:34.9, exits:128 },
+  'WIG20_SMA50_E1_X3':  { grade:'S', score:87,  pf:2.93, wr:37.5, bk:153.8, roc:37.3, avgDays:47.7, exits:72  },
+  'MWIG40_SMA30_E5_X2': { grade:'S', score:91,  pf:2.57, wr:34.3, bk:191.3, roc:46.1, avgDays:25.5, exits:166 },
+  'MWIG40_SMA50_E6_X2': { grade:'S', score:94,  pf:3.42, wr:32.0, bk:193.7, roc:49.5, avgDays:45.0, exits:50  },
+  'SP500_SMA50_E2_X2':  { grade:'A', score:72,  pf:2.25, wr:36.4, bk:108.6, roc:30.5, avgDays:44.8, exits:748 }
+};
 
-function histCell(h, uid){
-  if (!h || !h.totalTrades) return '<span class="muted">—</span>';
-  const cls = h.sumReturnPercent >= 0 ? 'pos' : 'neg';
-  return `<button class="btn-sm btn-hist" onclick="toggleHist(${uid})">📜 ${h.totalTrades}×</button> <span class="${cls}">${fmtP(h.sumReturnPercent)}</span> <span class="muted" style="font-size:11px">(${h.wins}✅/${h.losses}❌)</span>`;
+function tvUrl(x){ return x.market === 'GPW' ? `https://www.tradingview.com/chart/?symbol=GPW:${encodeURIComponent(x.ticker)}` : `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(x.ticker)}`; }
+function yfUrl(x){ const sym = x.yahooSymbol || (x.market === 'GPW' ? `${x.ticker}.WA` : x.ticker); return `https://finance.yahoo.com/quote/${encodeURIComponent(sym)}`; }
+function stratBadgeHtml(strategyId, strategyTag, isGold, heldDays=null){
+  const st = STRAT_META[strategyId];
+  const avgTxt = st
+    ? (heldDays != null ? `⏱️ ${heldDays}d / śr. ${fmtN(st.avgDays,1)}d` : `⏱️ śr. ${fmtN(st.avgDays,1)} dni`)
+    : '';
+  return `<span class="badge ${isGold?'b-gold':'b-silver'}">${isGold?'🥇':'🥈'} ${esc(strategyTag)}</span>${avgTxt ? `<br/><span class="avg-hint">${avgTxt}</span>` : ''}`;
 }
 
-function histExpandRow(x, uid, cols){
+function histCell(h, uid){
+  const profBtn = `<button class="btn-sm btn-hist" onclick="toggleHist(${uid})">📊 Profil</button>`;
+  if (!h || !h.totalTrades) return `${profBtn} <span class="muted" style="font-size:11px">brak 5L</span>`;
+  const cls = h.sumReturnPercent >= 0 ? 'pos' : 'neg';
+  return `<button class="btn-sm btn-hist" onclick="toggleHist(${uid})">📊 Profil · 📜 ${h.totalTrades}×</button> <span class="${cls}">${fmtP(h.sumReturnPercent)}</span> <span class="muted" style="font-size:11px">(${h.wins}✅/${h.losses}❌)</span>`;
+}
+
+function detailExpandRow(x, uid, cols){
+  const st = STRAT_META[x.strategyId];
   const h = x.history5Y;
-  const stake = x.currency === 'PLN' ? '4 000 PLN' : '1 000 USD';
-  const rowsHtml = h.trades.map((t,i)=>`<tr>
-    <td>${i+1}</td><td>${esc(t.entryOpenDate)}</td><td class="num">${fmtN(t.entryOpenPrice)} ${esc(x.currency)}</td>
-    <td>${esc(t.exitDate)}${t.isStillOpen?' (otw.)':''}</td><td class="num">${fmtN(t.exitPrice)} ${esc(x.currency)}</td>
-    <td class="num ${t.returnPercent>=0?'pos':'neg'}">${fmtP(t.returnPercent)}</td>
-    <td class="num ${t.pnlOnBaseStake>=0?'pos':'neg'}">${t.pnlOnBaseStake>=0?'+':''}${fmtN(t.pnlOnBaseStake,0)} ${esc(x.currency)}</td>
-    <td class="num">${fmtN(t.maxClose)} ${esc(x.currency)}</td><td class="num">${t.holdDays}</td>
-  </tr>`).join('');
-  return `<tr id="hist_${uid}" class="hist-detail"><td colspan="${cols}">
-    <div style="margin-bottom:6px;font-size:12px"><b>📜 Historia 5L [${esc(x.strategyName)}] na ${esc(x.ticker)}:</b> ${h.totalTrades} transakcji · ${h.wins}✅ / ${h.losses}❌ (WR ${fmtN(h.winRatePercent,1)}%) · Suma: <b class="${h.sumReturnPercent>=0?'pos':'neg'}">${fmtP(h.sumReturnPercent)}</b> · Śr.: ${fmtP(h.avgReturnPercent)} · Wynik (${stake}): <b class="${h.totalPnlBaseStake>=0?'pos':'neg'}">${h.totalPnlBaseStake>=0?'+':''}${fmtN(h.totalPnlBaseStake,0)} ${esc(x.currency)}</b></div>
-    <div class="sub-scroll"><table class="subtbl"><thead><tr><th>#</th><th>Wejście</th><th class="num">Cena wej.</th><th>Wyjście</th><th class="num">Cena wyj.</th><th class="num">Zwrot %</th><th class="num">Wynik</th><th class="num">Max</th><th class="num">Dni</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-  </td></tr>`;
+  const cur = esc(x.currency || 'USD');
+  const adxD = x.adxDelta != null ? `${x.adxDelta >= 0 ? '+' : ''}${fmtN(x.adxDelta, 1)}` : 'b/d';
+  const atrTxt = x.atr14 != null ? `${fmtN(x.atr14)} ${cur}` : 'b/d';
+  const chopRsi = `${x.chop14 != null ? fmtN(x.chop14, 1) : 'b/d'} / ${x.rsi14 != null ? fmtN(x.rsi14, 1) : 'b/d'}`;
+  const mcapTxt = x.marketCapBillions ? `${fmtN(x.marketCapBillions, 1)} mld ${cur}` : 'b/d';
+  const earnTxt = x.nextEarningsDate ? `${esc(x.nextEarningsDate)} (${x.sessionsToEarnings ?? '?'}s)` : 'b/d';
+
+  const techBox = `<div class="d-box">
+    <h4>Profil techniczny</h4>
+    <div class="d-kv"><span>ADX(14) / Zmiana</span><span>${x.adx != null ? fmtN(x.adx, 1) : 'b/d'} (${adxD})</span></div>
+    <div class="d-kv"><span>+DI / −DI</span><span>${x.plusDi != null ? fmtN(x.plusDi, 1) : 'b/d'} / ${x.minusDi != null ? fmtN(x.minusDi, 1) : 'b/d'}</span></div>
+    <div class="d-kv"><span>ATR(14)</span><span>${atrTxt}</span></div>
+    <div class="d-kv"><span>CHOP(14) / RSI(14)</span><span>${chopRsi}</span></div>
+    <div class="d-kv"><span>Data sygnału</span><span>${esc(x.referenceDate || 'b/d')}</span></div>
+  </div>`;
+
+  const btBox = st ? `<div class="d-box">
+    <h4>Backtest taktyki (2023–2026)</h4>
+    <div class="d-kv"><span>Ocena / Profit Factor</span><span>${st.grade}·${st.score} / PF ${fmtN(st.pf, 2)}</span></div>
+    <div class="d-kv"><span>Śr. czas trzymania</span><span>${fmtN(st.avgDays, 1)} dni (${st.exits} wyjść)</span></div>
+    <div class="d-kv"><span>Brutto / Śr. kapitał</span><span class="pos">+${fmtN(st.bk, 1)}%</span></div>
+    <div class="d-kv"><span>Śr. roczny ROC</span><span class="pos">+${fmtN(st.roc, 1)}%</span></div>
+    <div class="d-kv"><span>Skuteczność (WR)</span><span>${fmtN(st.wr, 1)}%</span></div>
+  </div>` : '';
+
+  const infoBox = `<div class="d-box">
+    <h4>Spółka i wykresy</h4>
+    <div class="d-kv"><span>Kapitalizacja</span><span>${mcapTxt}</span></div>
+    <div class="d-kv"><span>SMA${x.smaPeriod || ''} / Próg ${esc(x.exitRule || '')}</span><span>${x.smaValue != null ? fmtN(x.smaValue) : 'b/d'} / ${x.exitThresholdPrice != null ? fmtN(x.exitThresholdPrice) : 'b/d'}</span></div>
+    <div class="d-kv"><span>Najbliższe wyniki</span><span>${earnTxt}</span></div>
+    <div class="d-actions">
+      <a class="d-link" href="${tvUrl(x)}" target="_blank" rel="noopener">TradingView ↗</a>
+      <a class="d-link" href="${yfUrl(x)}" target="_blank" rel="noopener">Yahoo Finance ↗</a>
+    </div>
+  </div>`;
+
+  let histHtml = '';
+  if (h && h.totalTrades > 0){
+    const stake = x.currency === 'PLN' ? '4 000 PLN' : '1 000 USD';
+    const avgHoldStock = h.trades.length ? (h.trades.reduce((a,t)=>a+(t.holdDays||0), 0) / h.trades.length) : 0;
+    const rowsHtml = h.trades.map((t,i)=>`<tr>
+      <td>${i+1}</td><td>${esc(t.entryOpenDate)}</td><td class="num">${fmtN(t.entryOpenPrice)} ${cur}</td>
+      <td>${esc(t.exitDate)}${t.isStillOpen?' (otw.)':''}</td><td class="num">${fmtN(t.exitPrice)} ${cur}</td>
+      <td class="num ${t.returnPercent>=0?'pos':'neg'}">${fmtP(t.returnPercent)}</td>
+      <td class="num ${t.pnlOnBaseStake>=0?'pos':'neg'}">${t.pnlOnBaseStake>=0?'+':''}${fmtN(t.pnlOnBaseStake,0)} ${cur}</td>
+      <td class="num">${fmtN(t.maxClose)} ${cur}</td><td class="num">${t.holdDays}</td>
+    </tr>`).join('');
+    histHtml = `<div style="margin:8px 0 6px;font-size:12px"><b>📜 Historia 5L [${esc(x.strategyName || x.strategyTag)}] na ${esc(x.ticker)}:</b> ${h.totalTrades} transakcji · ${h.wins}✅ / ${h.losses}❌ (WR ${fmtN(h.winRatePercent,1)}%) · Śr. czas na spółce: <b>${fmtN(avgHoldStock,1)} dni</b> · Suma: <b class="${h.sumReturnPercent>=0?'pos':'neg'}">${fmtP(h.sumReturnPercent)}</b> · Wynik (${stake}): <b class="${h.totalPnlBaseStake>=0?'pos':'neg'}">${h.totalPnlBaseStake>=0?'+':''}${fmtN(h.totalPnlBaseStake,0)} ${cur}</b></div>
+    <div class="sub-scroll"><table class="subtbl"><thead><tr><th>#</th><th>Wejście</th><th class="num">Cena wej.</th><th>Wyjście</th><th class="num">Cena wyj.</th><th class="num">Zwrot %</th><th class="num">Wynik</th><th class="num">Max</th><th class="num">Dni</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+  }
+
+  return `<tr id="hist_${uid}" class="hist-detail"><td colspan="${cols}"><div class="drawer">${techBox}${btBox}${infoBox}</div>${histHtml}</td></tr>`;
 }
 
 function earnCell(x){
@@ -683,7 +764,7 @@ function renderEntryTable(targetId, items, isGold){
     const hasH = x.history5Y && x.history5Y.totalTrades > 0;
     const payload = esc(JSON.stringify({ strategyId:x.strategyId, strategyTag:x.strategyTag, tierCode:x.tierCode, ticker:x.ticker, yahooSymbol:x.yahooSymbol, companyName:x.companyName, market:x.market, currency:x.currency, currentPrice:x.currentPrice }));
     return `<tr class="${isGold?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${hasH?1:0}">
-      <td class="m-full m-nolbl"><span class="badge ${isGold?'b-gold':'b-silver'}">${isGold?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+      <td class="m-full m-nolbl">${stratBadgeHtml(x.strategyId, x.strategyTag, isGold)}</td>
       <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
       <td data-label="Spółka">${esc(x.companyName)}</td>
       <td class="num m-full" data-label="Kurs (20d)"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
@@ -692,12 +773,12 @@ function renderEntryTable(targetId, items, isGold){
       <td class="num" data-label="ADX(14)"><b>${fmtN(x.adx,1)}</b> ${arrow}</td>
       <td class="num" data-label="P/E / Fwd">${pe}</td>
       <td class="num ${x.revenueGrowthYoYPercent!=null?(x.revenueGrowthYoYPercent>=0?'pos':'neg'):'muted'}" data-label="Przych. r/r">${fmtP(x.revenueGrowthYoYPercent)}</td>
-      <td class="m-full" data-label="Historia 5L">${histCell(x.history5Y, uid)}</td>
+      <td class="m-full" data-label="Profil / Historia 5L">${histCell(x.history5Y, uid)}</td>
       <td class="m-full" data-label="Wyniki">${earnCell(x)}</td>
       <td class="m-act m-nolbl"><button class="btn-sm btn-buy" onclick='openBuyFromSignal(${payload})'>➕ Kupiłem</button></td>
-    </tr>` + (hasH ? histExpandRow(x, uid, 12) : '');
+    </tr>` + detailExpandRow(x, uid, 12);
   }).join('');
-  el.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th class="num">Kurs (20d)</th><th class="num">Cel anal.</th><th class="num">SMA / Wyjście</th><th class="num">ADX</th><th class="num">P/E / Fwd</th><th class="num">Przych. r/r</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  el.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia / Śr. czas</th><th>Ticker</th><th>Spółka</th><th class="num">Kurs (20d)</th><th class="num">Cel anal.</th><th class="num">SMA / Wyjście</th><th class="num">ADX</th><th class="num">P/E / Fwd</th><th class="num">Przych. r/r</th><th>Profil / Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderAll(){
@@ -741,19 +822,19 @@ function renderAll(){
       const isG = x.priority === 1;
       const pid = esc(x.positionId || '');
       return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(x.market)}" data-tier="${esc(x.tierCode)}" data-earn="${x.hasEarningsWarning?1:0}" data-hist="${x.history5Y?.totalTrades?1:0}">
-        <td class="m-full m-nolbl"><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(x.strategyTag)}</span></td>
+        <td class="m-full m-nolbl">${stratBadgeHtml(x.strategyId, x.strategyTag, isG, x.holdCalendarDays)}</td>
         <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(x)}" target="_blank">${esc(x.ticker)}</a></td>
         <td data-label="Spółka">${esc(x.companyName)}</td>
         <td data-label="Wejście">${esc(x.entryOpenDate||'')} @ ${x.entryOpenPrice!=null?fmtN(x.entryOpenPrice):'b/d'} ${esc(x.currency)}</td>
         <td class="num" data-label="Kurs"><b>${fmtN(x.currentPrice)} ${esc(x.currency)}</b>${sparkSvg(x.sparklineCloses)}</td>
         <td class="num ${(x.returnSinceEntryPercent||0)>=0?'pos':'neg'}" data-label="Zwrot %">${fmtP(x.returnSinceEntryPercent)}</td>
         <td class="m-full" data-label="Status"><span class="badge b-exit">🔴 ZAMKNIJ (${esc(x.exitRule)} &lt; ${fmtN(x.exitThresholdPrice)})</span></td>
-        <td class="m-full" data-label="Historia 5L">${histCell(x.history5Y, uid)}</td>
+        <td class="m-full" data-label="Profil / Historia 5L">${histCell(x.history5Y, uid)}</td>
         <td class="m-full" data-label="Wyniki">${earnCell(x)}</td>
         <td class="m-act m-nolbl"><button class="btn-sm btn-close" onclick="openCloseM('${pid}', ${x.currentPrice})">✅ Zamknij</button></td>
-      </tr>` + (x.history5Y?.totalTrades ? histExpandRow(x, uid, 10) : '');
+      </tr>` + detailExpandRow(x, uid, 10);
     }).join('');
-    exEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Zwrot %</th><th>Status</th><th>Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${exRows}</tbody></table></div>`;
+    exEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia / Czas</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Zwrot %</th><th>Status</th><th>Profil / Historia 5L</th><th>Wyniki</th><th>Akcja</th></tr></thead><tbody>${exRows}</tbody></table></div>`;
   }
 
   // Open portfolio table (from live moje_pozycje.json enriched with latest report prices + entry signals!)
@@ -772,6 +853,9 @@ function renderAll(){
       const pnl = sh > 0 ? sh * (curPx - t.entryPrice) : inv * (ret / 100.0);
       if (t.currency === 'PLN') unPln += pnl; else unUsd += pnl;
       const isG = t.tierCode === 'PRIORYTET';
+      const heldDays = live?.holdCalendarDays != null
+        ? live.holdCalendarDays
+        : (t.entryDate ? Math.max(0, Math.floor((Date.now() - new Date(t.entryDate + 'T00:00:00Z').getTime()) / 86400000)) : null);
       const statusHtml = live
         ? (live.action === 'EXIT'
             ? `<span class="badge b-exit">🔴 ZAMKNIJ (${esc(live.exitRule)})</span>`
@@ -781,7 +865,7 @@ function renderAll(){
         : '<span class="muted">⏳ Śledzenie i historia po kolejnym skanie</span>';
       const histHtml = live ? histCell(live.history5Y, uid) : '<span class="muted">⏳ Po kolejnym skanie</span>';
       return `<tr class="${isG?'row-gold':'row-silver'}" data-uid="${uid}" data-mkt="${esc(t.market)}" data-tier="${esc(t.tierCode)}" data-earn="${live?.hasEarningsWarning?1:0}" data-hist="${live?.history5Y?.totalTrades?1:0}">
-        <td class="m-full m-nolbl"><span class="badge ${isG?'b-gold':'b-silver'}">${isG?'🥇':'🥈'} ${esc(t.strategyTag)}</span></td>
+        <td class="m-full m-nolbl">${stratBadgeHtml(t.strategyId, t.strategyTag, isG, heldDays)}</td>
         <td class="m-tk" data-label="Ticker"><a class="tk" href="${tvUrl(t)}" target="_blank">${esc(t.ticker)}</a></td>
         <td data-label="Spółka">${esc(t.companyName)}</td>
         <td data-label="Wejście">${esc(t.entryDate)} @ ${fmtN(t.entryPrice)} ${esc(t.currency)}</td>
@@ -789,7 +873,7 @@ function renderAll(){
         <td class="num" data-label="Wolumen / Wart."><b>${fmtSh(sh)} szt.</b><br/><span class="muted" style="font-size:10.8px">${fmtN(inv,0)} ${esc(t.currency)}</span></td>
         <td class="num ${ret>=0?'pos':'neg'}" data-label="Zwrot / Zysk">${fmtP(ret)}<br/><span class="muted" style="font-size:10.8px">${pnl>=0?'+':''}${fmtN(pnl,2)} ${esc(t.currency)}</span></td>
         <td class="m-full" data-label="Status / Próg">${statusHtml}</td>
-        <td class="m-full" data-label="Historia 5L">${histHtml}</td>
+        <td class="m-full" data-label="Profil / Historia 5L">${histHtml}</td>
         <td class="m-full" data-label="Wyniki">${live ? earnCell(live) : '<span class="muted">b/d</span>'}</td>
         <td class="muted m-full" data-label="Notatka">${esc(t.note||'—')}</td>
         <td class="m-act m-nolbl">
@@ -797,9 +881,9 @@ function renderAll(){
           <button class="btn-sm" onclick="openEditM('${esc(t.id)}')">✏️ Edytuj</button>
           <button class="btn-sm" onclick="delOpen('${esc(t.id)}')">🗑️</button>
         </td>
-      </tr>` + (live?.history5Y?.totalTrades ? histExpandRow(live, uid, 12) : '');
+      </tr>` + (live ? detailExpandRow(live, uid, 12) : '');
     }).join('');
-    opEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Wolumen / Wart.</th><th class="num">Zwrot / Zysk</th><th>Status / Próg</th><th>Historia 5L</th><th>Wyniki</th><th>Notatka</th><th>Akcje</th></tr></thead><tbody>${opRows}</tbody></table></div>`;
+    opEl.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Strategia / Czas</th><th>Ticker</th><th>Spółka</th><th>Wejście</th><th class="num">Kurs</th><th class="num">Wolumen / Wart.</th><th class="num">Zwrot / Zysk</th><th>Status / Próg</th><th>Profil / Historia 5L</th><th>Wyniki</th><th>Notatka</th><th>Akcje</th></tr></thead><tbody>${opRows}</tbody></table></div>`;
   }
 
   // Closed journal stats
